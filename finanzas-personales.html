@@ -226,6 +226,57 @@ table.sched tr.next td{background:var(--accent-soft);}
   .view{display:block !important;}
   main{max-width:100%;}
 }
+
+/* ---- Contabilidad / fotos ---- */
+.pill.warn{background:var(--warn-soft);color:var(--warn);}
+.photo-strip{display:flex;gap:8px;flex-wrap:wrap;}
+.photo-strip .ph{position:relative;width:78px;height:78px;border-radius:10px;overflow:hidden;border:1px solid var(--border);background:var(--bg-soft);}
+.photo-strip .ph img{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer;}
+.photo-strip .ph-rm{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:none;background:rgba(0,0,0,.65);color:#fff;font-size:12px;cursor:pointer;}
+.acc-thumb{width:44px;height:44px;border-radius:10px;overflow:hidden;background:var(--bg-soft);border:1px solid var(--border-soft);display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 auto;}
+.acc-thumb img{width:100%;height:100%;object-fit:cover;}
+.drow{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--border-soft);font-size:13px;}
+.drow span{color:var(--text-faint);flex:0 0 auto;}
+.drow b{text-align:right;font-weight:600;word-break:break-word;}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;font-size:13px;z-index:95;opacity:0;pointer-events:none;transition:opacity .2s;max-width:86%;text-align:center;}
+.toast.show{opacity:1;}
+.img-viewer{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:90;display:none;flex-direction:column;}
+.img-viewer.show{display:flex;}
+.img-viewer .vw-top,.img-viewer .vw-bot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;color:#fff;}
+.img-viewer .vw-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-start;justify-content:center;}
+.img-viewer .vw-body img{display:block;max-width:none;height:auto;margin:auto;}
+.img-viewer button{background:rgba(255,255,255,.16);color:#fff;border:none;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;min-height:44px;}
+@media print{.img-viewer,.toast{display:none!important;}}
+
+/* ---- Presupuesto y listas de compras ---- */
+#view-presupuesto{padding-bottom:70px;}
+.bud-month{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
+.bud-month b{font-size:16px;text-transform:capitalize;}
+.bud-month .icon-btn{width:44px;height:44px;}
+.bud-bar{display:flex;gap:2px;height:8px;border-radius:4px;background:var(--bg-soft);overflow:hidden;margin:6px 0 4px;}
+.bud-bar i{display:block;height:100%;background:var(--accent);}
+.bud-bar i.pend{opacity:.38;}
+.bud-leg{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--text-dim);margin-bottom:6px;}
+.bud-leg span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--accent);margin-right:5px;vertical-align:-1px;}
+.bud-leg span.pend::before{opacity:.38;}
+.bud-cat{padding:10px 0;border-bottom:1px solid var(--border-soft);}
+.bud-cat:last-child{border-bottom:none;}
+.bud-cat .top{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:600;}
+.bud-cat .top b{font-family:var(--font-mono);font-weight:700;white-space:nowrap;}
+.bud-over{color:var(--expense);font-weight:700;}
+.shop-row{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border-soft);}
+.shop-row:last-child{border-bottom:none;}
+.shop-chk{width:44px;height:48px;border:none;background:none;padding:0;cursor:pointer;flex:0 0 auto;display:flex;align-items:center;justify-content:center;}
+.shop-chk span{width:26px;height:26px;border-radius:8px;border:2px solid var(--text-faint);display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:800;}
+.shop-chk[aria-checked="true"] span{background:var(--accent);border-color:var(--accent);}
+.shop-main{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:none;color:var(--text);text-align:left;padding:9px 0;cursor:pointer;min-height:48px;}
+.shop-main .li-title{word-break:break-word;}
+.shop-row.done .li-title{text-decoration:line-through;color:var(--text-faint);}
+.shop-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;}
+.shop-head h3{margin:0 0 4px;}
+.shop-head b{font-family:var(--font-mono);font-size:13px;}
+.bud-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.bud-actions .btn{padding:11px 4px;justify-content:center;font-size:12.5px;}
 </style>
 </head>
 <body>
@@ -244,6 +295,8 @@ table.sched tr.next td{background:var(--accent-soft);}
     <button class="tab-btn active" data-view="dashboard">📊 Dashboard</button>
     <button class="tab-btn" data-view="creditos">🏦 Créditos</button>
     <button class="tab-btn" data-view="movimientos">💸 Ingresos/Gastos</button>
+    <button class="tab-btn" data-view="presupuesto">🛒 Presupuesto</button>
+    <button class="tab-btn" data-view="contabilidad">🧾 Contabilidad</button>
     <button class="tab-btn" data-view="inversiones">📈 Inversiones</button>
     <button class="tab-btn" data-view="proyecciones">🔮 Proyecciones</button>
     <button class="tab-btn" data-view="reportes">📄 Reportes</button>
@@ -309,6 +362,48 @@ table.sched tr.next td{background:var(--accent-soft);}
       <div class="card"><div id="txList"></div></div>
     </section>
 
+    <!-- PRESUPUESTO -->
+    <section class="view" id="view-presupuesto">
+      <div id="budRoot"></div>
+      <input type="file" id="budFileInput" accept=".csv,.txt,text/csv,text/plain,text/comma-separated-values" style="display:none;">
+    </section>
+
+    <!-- CONTABILIDAD -->
+    <section class="view" id="view-contabilidad">
+      <div class="grid-kpi" style="grid-template-columns:1fr 1fr;">
+        <div class="kpi neg"><div class="label">Egresos del mes</div><div class="value" id="accKEgr">$0</div><div class="sub">Compras y gastos</div></div>
+        <div class="kpi pos"><div class="label">Ingresos del mes</div><div class="value" id="accKIng">$0</div><div class="sub">Ventas / servicios</div></div>
+        <div class="kpi neu"><div class="label">IVA neto del mes</div><div class="value" id="accKIva">$0</div><div class="sub" id="accKIvaSub">IVA</div></div>
+        <div class="kpi"><div class="label">Por pagar</div><div class="value" id="accKPend">$0</div><div class="sub" id="accKPendSub"></div></div>
+      </div>
+      <div class="two-col" style="margin-bottom:8px;">
+        <button class="btn block" id="accCamBtn">📷 Fotografiar factura</button>
+        <button class="btn secondary block" id="accGalBtn">🖼️ Desde galería</button>
+      </div>
+      <button class="btn secondary block" id="accNewBtn" style="margin-bottom:14px;">+ Registro sin foto</button>
+      <input type="file" id="accCamInput" accept="image/*" capture="environment" style="display:none;">
+      <input type="file" id="accGalInput" accept="image/*" multiple style="display:none;">
+      <div class="field"><input type="search" id="accSearchInput" placeholder="Buscar proveedor, cliente, concepto, número…" aria-label="Buscar"></div>
+      <div class="tabs-inner" id="accFilterChips">
+        <button class="chip active" data-f="all">Todos</button>
+        <button class="chip" data-f="egreso">Egresos</button>
+        <button class="chip" data-f="ingreso">Ingresos</button>
+        <button class="chip" data-f="pendiente">Pendientes</button>
+      </div>
+      <div class="field"><select id="accMonthSel" aria-label="Mes"></select></div>
+      <div class="card"><div id="accList"></div></div>
+      <div class="card"><h3>Resumen mensual e IVA</h3><div id="accSummary"></div></div>
+      <div class="card">
+        <h3>Archivo y respaldo</h3>
+        <div class="li-sub" id="accStorage" style="margin-bottom:10px;"></div>
+        <div class="two-col">
+          <button class="btn secondary block" id="accExportCsvBtn">⇩ Exportar contabilidad (CSV)</button>
+          <button class="btn block" id="accFullBackupBtn">💾 Respaldo con fotos</button>
+        </div>
+        <p class="li-sub" style="margin:10px 0 0;">Las fotos se guardan solo en este dispositivo y navegador (usa siempre el ícono de la pantalla de inicio). El respaldo normal por texto <b>no incluye fotos</b>: usa «Respaldo con fotos» y guarda el archivo en Archivos/iCloud.</p>
+      </div>
+    </section>
+
     <!-- INVERSIONES -->
     <section class="view" id="view-inversiones">
       <div class="grid-kpi" style="grid-template-columns:1fr 1fr;">
@@ -364,10 +459,17 @@ table.sched tr.next td{background:var(--accent-soft);}
         </div>
       </div>
       <div class="card">
-        <h3>Exportar información</h3>
-        <p style="font-size:13px;color:var(--text-dim);margin-top:0;">Genera archivos con tus datos actuales para respaldo, análisis externo (Excel) o impresión (PDF).</p>
+        <h3>Respaldo por texto <span class="muted">recomendado en iPhone</span></h3>
+        <p style="font-size:13px;color:var(--text-dim);margin-top:0;">Copia y pega texto — no descarga ningún archivo, así que funciona siempre, sin importar restricciones del navegador.</p>
+        <button class="btn block" id="copyBackupBtn" style="margin-bottom:8px;">📋 Copiar respaldo al portapapeles</button>
+        <button class="btn secondary block" id="pasteRestoreBtn">📥 Restaurar pegando texto</button>
+      </div>
+      <div class="card">
+        <h3>Exportar información (archivos)</h3>
+        <p style="font-size:13px;color:var(--text-dim);margin-top:0;">Genera archivos con tus datos actuales para respaldo, análisis externo (Excel) o impresión (PDF). En algunos navegadores/entornos las descargas pueden estar bloqueadas — si te pasa, usa el respaldo por texto de arriba.</p>
         <button class="btn block" id="exportCsvBtn" style="margin-bottom:8px;">⇩ Exportar transacciones (CSV / Excel)</button>
         <button class="btn secondary block" id="exportJsonBtn" style="margin-bottom:8px;">⇩ Exportar respaldo completo (JSON)</button>
+        <button class="btn block" id="fullBackupBtn" style="margin-bottom:8px;">💾 Respaldo con fotos de facturas (JSON)</button>
         <button class="btn secondary block" id="importJsonBtn">⇧ Restaurar respaldo (JSON)</button>
         <input type="file" id="jsonFileInput" accept=".json" style="display:none;">
       </div>
@@ -388,6 +490,12 @@ table.sched tr.next td{background:var(--accent-soft);}
 
 
   <button class="fab" id="fabAdd" title="Agregar">+</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="img-viewer" id="imgViewer" role="dialog" aria-label="Visor de foto">
+    <div class="vw-top"><button id="vwClose" aria-label="Cerrar">✕ Cerrar</button><span id="viewerCount"></span><button id="vwShare">⬆ Compartir</button></div>
+    <div class="vw-body"><img id="viewerImg" alt=""></div>
+    <div class="vw-bot"><button id="vwPrev">‹ Anterior</button><button id="vwZoom">🔍 Zoom</button><button id="vwNext">Siguiente ›</button></div>
+  </div>
   <div class="footer-note">FinPersonal · tus datos se guardan solo en este navegador (localStorage) · nadie más los ve</div>
 </div>
 
@@ -400,7 +508,8 @@ table.sched tr.next td{background:var(--accent-soft);}
 <script>
 /* ======================= ESTADO Y PERSISTENCIA ======================= */
 const STORAGE_KEY = 'finpersonal_v1';
-const todayISO = () => new Date().toISOString().slice(0,10);
+// fecha local: con la hora UTC, después de las 7 p. m. en Colombia ya marcaba el día siguiente
+const todayISO = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 const fmt = n => (n<0?'-':'') + '$' + Math.abs(Math.round(n)).toLocaleString('es-CO');
 const fmtPct = n => (n>=0?'+':'') + n.toFixed(1) + '%';
 const uid = () => Math.random().toString(36).slice(2,10);
@@ -452,6 +561,7 @@ function defaultState(){
     transactions: [],
     investments: [],
     goals: [],
+    accounting: {docs: [], lastIva: {egreso:19, ingreso:0}},
     categories: defaultCategories(),
     lastBackup: null,
     theme: null
@@ -512,6 +622,8 @@ document.getElementById('fabAdd').addEventListener('click', ()=>{
   if(activeView==='view-creditos') openLoanModal();
   else if(activeView==='view-inversiones') openInvModal();
   else if(activeView==='view-proyecciones') openGoalModal();
+  else if(activeView==='view-contabilidad') openAccModal();
+  else if(activeView==='view-presupuesto'){ const l = budOpenList && budList(budOpenList); if(l && !l.closed) budPicker(l.id); else budListForm(); }
   else openTxModal();
 });
 
@@ -563,7 +675,17 @@ function renderAlerts(){
       if(days<=7) items.push({type:'loan', loan:loan.name, date:next.date, days, cuota:next.cuota});
     }
   });
-  const hasData = state.loans.length || state.transactions.length || state.investments.length;
+  try{
+    const todayStr = todayISO();
+    (state.accounting && state.accounting.docs || []).forEach(d=>{
+      if(d.direction==='egreso' && d.status==='pendiente' && d.dueDate){
+        const days = daysUntil(d.dueDate);
+        if(days<=7) items.push({type:'bill', who:d.third||d.concept||d.docType, num:d.number, date:d.dueDate, days, total:d.total});
+      }
+    });
+  }catch(e){}
+  try{ budAlerts().forEach(txt=>items.push({type:'bud', txt})); }catch(e){}
+  const hasData = state.loans.length || state.transactions.length || state.investments.length || (state.budget && ((state.budget.products||[]).length || (state.budget.lists||[]).length)) || (state.accounting && state.accounting.docs && state.accounting.docs.length);
   if(hasData){
     const daysSinceBackup = state.lastBackup ? daysUntil(state.lastBackup)*-1 : Infinity;
     if(!state.lastBackup || daysSinceBackup>=14){
@@ -577,6 +699,14 @@ function renderAlerts(){
         <span class="ic">💾</span>
         <div><b>${it.neverBackedUp?'Aún no tienes respaldo':'Han pasado '+it.daysSinceBackup+' días desde tu último respaldo'}</b>
         — toca el ícono 💾 arriba para descargar un respaldo JSON de tus datos.</div>
+      </div>`;
+    }
+    if(it.type==='bud') return `<div class="alert"><span class="ic">🛒</span><div><b>Superaste</b> ${escapeHtml(it.txt)}.</div></div>`;
+    if(it.type==='bill'){
+      return `<div class="alert">
+        <span class="ic">🧾</span>
+        <div><b>${it.days<0?'Vencida':'Vence '+(it.days===0?'hoy':'en '+it.days+' día'+(it.days===1?'':'s'))}</b>
+        — Pagar a <b>${escapeHtml(it.who)}</b>${it.num?' (doc. '+escapeHtml(it.num)+')':''} por ${fmt(it.total)} (${it.date})</div>
       </div>`;
     }
     return `
@@ -874,9 +1004,10 @@ function subSubSelectHtml(type, catName, subName, selected){
 }
 function openTxModal(existing){
   ensureCategories();
-  const t = existing || {id:null, type:'expense', category: catNames('expense')[0]||'Otros', subcategory:'', subcategory2:'', amount:'', date:todayISO(), note:''};
+  const t = existing || {id:'', type:'expense', category: catNames('expense')[0]||'Otros', subcategory:'', subcategory2:'', amount:'', date:todayISO(), note:''};
+  const isEdit = !!t.id;
   openModal(`
-    <div class="modal-head"><h3>${existing?'Editar movimiento':'Nuevo movimiento'}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="modal-head"><h3>${isEdit?'Editar movimiento':'Nuevo movimiento'}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
     <div class="seg" id="txTypeSeg">
       <button type="button" class="${t.type==='income'?'active':''}" data-t="income">Ingreso</button>
       <button type="button" class="${t.type==='expense'?'active':''}" data-t="expense">Gasto</button>
@@ -897,11 +1028,12 @@ function openTxModal(existing){
       <div class="field"><label>Fecha</label><input id="fTxDate" type="date" value="${t.date}"></div>
     </div>
     <div class="field"><label>Nota (opcional)</label><input id="fTxNote" value="${t.note||''}" placeholder="Ej. Mercado de la semana"></div>
-    <button class="btn block" onclick="saveTx('${t.id||''}')">${existing?'Guardar cambios':'Agregar movimiento'}</button>
-    ${existing?`<button class="btn danger block" style="margin-top:8px;" onclick="deleteTx('${t.id}')">Eliminar</button>`:''}
-    <button class="btn secondary block" style="margin-top:8px;" onclick="openCatManager('${t.type}')">⚙️ Gestionar categorías y subcategorías</button>
+    <button class="btn block" onclick="saveTx('${t.id||''}')">${isEdit?'Guardar cambios':'Agregar movimiento'}</button>
+    ${isEdit?`<button class="btn danger block" style="margin-top:8px;" onclick="deleteTx('${t.id}')">Eliminar</button>`:''}
+    <button class="btn secondary block" style="margin-top:8px;" onclick="manageCatsFromTx()">⚙️ Gestionar categorías y subcategorías</button>
   `);
   let curType = t.type;
+  window._txCurEditId = t.id||'';
   document.querySelectorAll('#txTypeSeg button').forEach(b=>{
     b.addEventListener('click', ()=>{
       document.querySelectorAll('#txTypeSeg button').forEach(x=>x.classList.remove('active'));
@@ -920,6 +1052,19 @@ function openTxModal(existing){
     document.getElementById('fTxSub2').innerHTML = subSubSelectHtml(curType, document.getElementById('fTxCat').value, e.target.value, '');
   });
   window._txCurType = ()=>curType;
+}
+function manageCatsFromTx(){
+  const ctx = {
+    id: window._txCurEditId || '',
+    type: window._txCurType ? window._txCurType() : 'expense',
+    category: document.getElementById('fTxCat').value,
+    subcategory: document.getElementById('fTxSub').value,
+    subcategory2: document.getElementById('fTxSub2').value,
+    amount: document.getElementById('fTxAmount').value,
+    date: document.getElementById('fTxDate').value,
+    note: document.getElementById('fTxNote').value
+  };
+  openCatManager(ctx.type, ctx);
 }
 function saveTx(id){
   const type = window._txCurType ? window._txCurType() : 'expense';
@@ -962,18 +1107,26 @@ function renderTx(){
 }
 
 /* ---- Gestor de categorías, subcategorías y sub-subcategorías (3 niveles) ---- */
-function openCatManager(startType){
+function openCatManager(startType, returnCtx){
   ensureCategories();
   const type = startType || 'expense';
+  if(returnCtx !== undefined) window._catReturnCtx = returnCtx;
   openModal(catManagerHtml(type));
+}
+function returnToTxFromManager(){
+  const ctx = window._catReturnCtx;
+  window._catReturnCtx = null;
+  if(ctx) openTxModal(ctx); else closeModal();
 }
 function catManagerHtml(type){
   const cats = catList(type);
+  const hasReturn = !!window._catReturnCtx;
   return `
     <div class="modal-head"><h3>Gestionar categorías</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    ${hasReturn?`<button class="btn block" style="margin-bottom:12px;" onclick="returnToTxFromManager()">✅ Listo — volver a mi movimiento</button>`:''}
     <div class="seg" id="catTypeSeg">
-      <button type="button" class="${type==='income'?'active':''}" onclick="openCatManager('income')">Ingreso</button>
-      <button type="button" class="${type==='expense'?'active':''}" onclick="openCatManager('expense')">Gasto</button>
+      <button type="button" class="${type==='income'?'active':''}" onclick="openCatManager('income', window._catReturnCtx)">Ingreso</button>
+      <button type="button" class="${type==='expense'?'active':''}" onclick="openCatManager('expense', window._catReturnCtx)">Gasto</button>
     </div>
     <div class="field" style="margin-top:12px;">
       <label>Nueva categoría (nivel 1)</label>
@@ -1076,7 +1229,7 @@ function removeSubSubcategory(type, idx, si, ssi){
   catList(type)[idx].subs[si].subs.splice(ssi,1);
   saveState(); openModal(catManagerHtml(type)); renderAll();
 }
-document.getElementById('manageCatBtn').addEventListener('click', ()=>openCatManager('expense'));
+document.getElementById('manageCatBtn').addEventListener('click', ()=>openCatManager('expense', null));
 
 /* CSV import */
 document.getElementById('importCsvBtn').addEventListener('click', ()=> document.getElementById('csvFileInput').click());
@@ -1317,8 +1470,9 @@ document.getElementById('loadSampleBtn').addEventListener('click', ()=>{
   alert('Datos de ejemplo cargados. Puedes editarlos, borrarlos o partir de cero con "Borrar todos los datos".');
 });
 document.getElementById('clearAllBtn').addEventListener('click', ()=>{
-  if(!confirm('¿Borrar TODOS tus datos (créditos, movimientos, inversiones y metas)? Esta acción no se puede deshacer. Considera exportar un respaldo JSON antes.')) return;
+  if(!confirm('¿Borrar TODOS tus datos (créditos, movimientos, inversiones, metas, presupuesto y listas de compras)? Esta acción no se puede deshacer. Considera exportar un respaldo JSON antes.')) return;
   const keepTheme = state.theme, keepBackup = state.lastBackup;
+  try{ allReferencedImgIds().forEach(id=>delImage(id).catch(()=>{})); }catch(e){}
   state = defaultState();
   state.theme = keepTheme; state.lastBackup = keepBackup;
   saveState(); renderAll();
@@ -1344,7 +1498,72 @@ function exportBackupJson(){
   renderAlerts();
 }
 document.getElementById('exportJsonBtn').addEventListener('click', exportBackupJson);
-document.getElementById('backupBtn').addEventListener('click', exportBackupJson);
+document.getElementById('backupBtn').addEventListener('click', copyBackupToClipboard);
+
+/* ---- Respaldo por texto (copiar/pegar) — no dispara restricciones de descarga ---- */
+function escapeHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function copyBackupToClipboard(){
+  const text = JSON.stringify(state, null, 2);
+  state.lastBackup = todayISO();
+  saveState(); renderAlerts();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>{
+      alert('Respaldo copiado. Pégalo en Notas, un correo o un mensaje para guardarlo.');
+    }).catch(()=>{ openBackupTextModal(text); });
+  } else {
+    openBackupTextModal(text);
+  }
+}
+function openBackupTextModal(text){
+  openModal(`
+    <div class="modal-head"><h3>Respaldo (copia manual)</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <p style="font-size:12.5px;color:var(--text-dim);">Toca dentro del recuadro, "Seleccionar todo" y "Copiar". Pega el texto en Notas, un correo o un mensaje para guardarlo.</p>
+    <textarea id="backupTextArea" readonly style="width:100%;height:220px;font-family:var(--font-mono);font-size:11px;padding:10px;border-radius:9px;border:1px solid var(--border);background:var(--bg-soft);color:var(--text);">${escapeHtml(text)}</textarea>
+    <button class="btn block" style="margin-top:10px;" onclick="copyBackupTextArea()">📋 Intentar copiar automáticamente</button>
+  `);
+}
+function copyBackupTextArea(){
+  const ta = document.getElementById('backupTextArea');
+  ta.focus(); ta.select(); ta.setSelectionRange(0, 999999);
+  try{
+    const ok = document.execCommand('copy');
+    alert(ok ? 'Copiado.' : 'Selecciona el texto manualmente (mantén presionado sobre el recuadro) y usa Copiar.');
+  }catch(e){
+    alert('Selecciona el texto manualmente (mantén presionado sobre el recuadro) y usa Copiar.');
+  }
+}
+document.getElementById('copyBackupBtn').addEventListener('click', copyBackupToClipboard);
+
+function openRestoreTextModal(){
+  openModal(`
+    <div class="modal-head"><h3>Restaurar desde texto</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <p style="font-size:12.5px;color:var(--text-dim);">Mantén presionado dentro del recuadro y elige "Pegar" para insertar un respaldo que hayas copiado antes.</p>
+    <textarea id="restoreTextArea" placeholder="Pega aquí el texto del respaldo..." style="width:100%;height:220px;font-family:var(--font-mono);font-size:11px;padding:10px;border-radius:9px;border:1px solid var(--border);background:var(--bg-soft);color:var(--text);"></textarea>
+    <button class="btn block" style="margin-top:10px;" onclick="applyRestoreFromText()">Restaurar</button>
+  `);
+}
+function applyRestoreFromText(){
+  const raw = document.getElementById('restoreTextArea').value.trim();
+  if(!raw){ alert('Pega el texto del respaldo primero.'); return; }
+  let parsed;
+  try{ parsed = JSON.parse(raw); }
+  catch(err){ alert('El texto pegado no es un respaldo JSON válido. Verifica que copiaste todo el texto completo.'); return; }
+  if(typeof parsed !== 'object' || parsed===null){ alert('El texto no tiene la estructura esperada de un respaldo de FinPersonal.'); return; }
+  if(parsed.format==='finpersonal-full-v1' && parsed.state){ closeModal(); restoreFullBackup(parsed); return; }
+  if(!confirm('Esto reemplazará todos tus datos actuales por el respaldo pegado. ¿Continuar?')) return;
+  try{
+    state = Object.assign(defaultState(), parsed);
+    ensureCategories();
+    saveState(); applyTheme(); closeModal(); renderAll();
+    alert('Respaldo restaurado correctamente.');
+  }catch(err){
+    console.error(err);
+    alert('El texto se leyó, pero ocurrió un error al mostrarlo: '+err.message+'. Tus datos se guardaron; intenta recargar la página.');
+  }
+}
+document.getElementById('pasteRestoreBtn').addEventListener('click', openRestoreTextModal);
 document.getElementById('importJsonBtn').addEventListener('click', ()=> document.getElementById('jsonFileInput').click());
 document.getElementById('jsonFileInput').addEventListener('change', e=>{
   const file = e.target.files[0]; if(!file) return;
@@ -1361,6 +1580,7 @@ document.getElementById('jsonFileInput').addEventListener('change', e=>{
       alert('El archivo no tiene la estructura esperada de un respaldo de FinPersonal.');
       return;
     }
+    if(parsed.format==='finpersonal-full-v1' && parsed.state){ restoreFullBackup(parsed); return; }
     if(!confirm('Esto reemplazará todos tus datos actuales por el respaldo. ¿Continuar?')) return;
     try{
       state = Object.assign(defaultState(), parsed);
@@ -1388,6 +1608,1154 @@ function renderPrintSummary(){
 }
 
 /* ======================= RENDER GLOBAL ======================= */
+
+/* ======================= CONTABILIDAD (registros + fotos de facturas y pagos) ======================= */
+const ACC_DOC_TYPES = ['Factura','Cuenta de cobro','Recibo de caja','Comprobante de pago','Extracto bancario','Otro'];
+const ACC_METHODS = ['Efectivo','Transferencia','Tarjeta','Otro'];
+const escTxt = s => escapeHtml(s==null?'':s);
+const escAttr = s => escapeHtml(s==null?'':s).replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+
+function ensureAcc(){
+  if(!state.accounting || typeof state.accounting!=='object') state.accounting = {};
+  if(!Array.isArray(state.accounting.docs)) state.accounting.docs = [];
+  if(!state.accounting.lastIva) state.accounting.lastIva = {egreso:19, ingreso:0};
+}
+function accDocs(){ ensureAcc(); return state.accounting.docs; }
+function accById(id){ return accDocs().find(d=>d.id===id); }
+function accCalc(total, rate){
+  total = Math.round(Number(total)||0); rate = Number(rate)||0;
+  const base = rate ? Math.round(total/(1+rate/100)) : total;
+  return {total, base, iva: total-base};
+}
+function allReferencedImgIds(){
+  const s = new Set();
+  accDocs().forEach(d=> (d.imgs||[]).forEach(i=>s.add(i)));
+  return Array.from(s);
+}
+
+/* ---- Almacén de imágenes (IndexedDB): las fotos NO caben en localStorage ---- */
+const IMG_DB_NAME = 'finpersonal_imgs_v1';
+let _imgDbPromise = null;
+function imgDb(){
+  if(_imgDbPromise) return _imgDbPromise;
+  _imgDbPromise = new Promise((resolve,reject)=>{
+    if(!window.indexedDB){ reject(new Error('Este navegador no permite guardar fotos (IndexedDB no disponible).')); return; }
+    const req = indexedDB.open(IMG_DB_NAME, 1);
+    req.onupgradeneeded = ()=>{
+      const db = req.result;
+      if(!db.objectStoreNames.contains('full')) db.createObjectStore('full');
+      if(!db.objectStoreNames.contains('thumb')) db.createObjectStore('thumb');
+    };
+    req.onsuccess = ()=>resolve(req.result);
+    req.onerror = ()=>reject(req.error || new Error('No se pudo abrir el almacén de fotos.'));
+  });
+  _imgDbPromise.catch(()=>{ _imgDbPromise = null; });
+  return _imgDbPromise;
+}
+function putImage(id, full, thumb){
+  return imgDb().then(db=> new Promise((resolve,reject)=>{
+    const tx = db.transaction(['full','thumb'],'readwrite');
+    tx.objectStore('full').put(full,id);
+    tx.objectStore('thumb').put(thumb,id);
+    tx.oncomplete = ()=>resolve();
+    tx.onerror = ()=>reject(tx.error);
+    tx.onabort = ()=>reject(tx.error || new Error('No se pudo guardar la foto (¿almacenamiento lleno?).'));
+  }));
+}
+function getImage(kind, id){
+  return imgDb().then(db=> new Promise((resolve,reject)=>{
+    const tx = db.transaction(kind,'readonly');
+    const r = tx.objectStore(kind).get(id);
+    tx.oncomplete = ()=>resolve(r.result);
+    tx.onerror = ()=>reject(tx.error);
+  }));
+}
+function delImage(id){
+  thumbCache.delete(id);
+  return imgDb().then(db=> new Promise((resolve,reject)=>{
+    const tx = db.transaction(['full','thumb'],'readwrite');
+    tx.objectStore('full').delete(id);
+    tx.objectStore('thumb').delete(id);
+    tx.oncomplete = ()=>resolve();
+    tx.onerror = ()=>reject(tx.error);
+  }));
+}
+function allImageIds(){
+  return imgDb().then(db=> new Promise((resolve,reject)=>{
+    const tx = db.transaction('full','readonly');
+    const r = tx.objectStore('full').getAllKeys();
+    tx.oncomplete = ()=>resolve(r.result);
+    tx.onerror = ()=>reject(tx.error);
+  }));
+}
+
+/* ---- Captura y compresión de fotos ---- */
+function loadImageFromFile(file){
+  return new Promise((resolve,reject)=>{
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = ()=>{ URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = ()=>{ URL.revokeObjectURL(url); reject(new Error('No se pudo leer la imagen (formato no compatible).')); };
+    img.src = url;
+  });
+}
+function renderScaled(img, maxSide, quality){
+  const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
+  const k = Math.min(1, maxSide/Math.max(w0,h0));
+  const w = Math.max(1, Math.round(w0*k)), h = Math.max(1, Math.round(h0*k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,w,h);
+  ctx.drawImage(img,0,0,w,h);
+  return c.toDataURL('image/jpeg', quality);
+}
+async function processPhoto(file){
+  const img = await loadImageFromFile(file);
+  const full = renderScaled(img, 1600, 0.78);   // legible para facturas, ~200-400 KB
+  const thumb = renderScaled(img, 220, 0.7);
+  const id = 'img_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  await putImage(id, full, thumb);
+  return id;
+}
+const thumbCache = new Map();
+function thumbSrc(id){
+  if(thumbCache.has(id)) return Promise.resolve(thumbCache.get(id));
+  return getImage('thumb', id).then(v=>{ if(v) thumbCache.set(id, v); return v; });
+}
+function hydrateThumbs(root){
+  root.querySelectorAll('[data-thumb]').forEach(el=>{
+    const id = el.getAttribute('data-thumb'); if(!id) return;
+    thumbSrc(id).then(src=>{
+      if(!src) return;
+      if(el.tagName==='IMG') el.src = src; else el.innerHTML = '<img src="'+src+'" alt="">';
+    }).catch(()=>{});
+  });
+}
+
+/* ---- Aviso breve ---- */
+let _toastTimer = null;
+function toast(msg, ms){
+  const t = document.getElementById('toast'); if(!t) return;
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(_toastTimer);
+  if(ms!==0) _toastTimer = setTimeout(()=>t.classList.remove('show'), ms||2200);
+}
+function hideToast(){ const t = document.getElementById('toast'); if(t) t.classList.remove('show'); }
+
+/* ---- Entrega de archivos: compartir (iPhone) o descargar ---- */
+async function deliverFile(blob, filename){
+  try{
+    const file = new File([blob], filename, {type: blob.type});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file], title: filename});
+      return 'shared';
+    }
+  }catch(e){ if(e && e.name==='AbortError') return 'cancelled'; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  return 'downloaded';
+}
+
+/* ---- Selección de fotos ---- */
+let accPhotoTarget = 'new';
+function pickPhoto(mode, target){
+  accPhotoTarget = target;
+  const el = document.getElementById(mode==='cam' ? 'accCamInput' : 'accGalInput');
+  el.value = ''; el.click();
+}
+async function handlePhotoFiles(files){
+  const arr = Array.from(files||[]); if(!arr.length) return;
+  toast('Procesando '+arr.length+' foto'+(arr.length>1?'s':'')+'…', 0);
+  const ids = []; let lastErr = null;
+  for(const f of arr){
+    try{ ids.push(await processPhoto(f)); }
+    catch(e){ console.error(e); lastErr = e; }
+  }
+  hideToast();
+  if(lastErr) alert('No se pudo guardar '+(arr.length-ids.length)+' foto(s): '+lastErr.message);
+  if(!ids.length) return;
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+  const t = accPhotoTarget;
+  if(t==='form'){
+    accForm.imgs.push(...ids); accForm.added.push(...ids); renderAccPhotoStrip();
+    toast('Foto agregada');
+  } else if(t.indexOf('detail:')===0){
+    const doc = accById(t.slice(7));
+    if(doc){ doc.imgs = (doc.imgs||[]).concat(ids); saveState(); renderAll(); openAccDetail(doc.id); toast('Foto agregada al registro'); }
+  } else {
+    openAccModal(null, ids);
+  }
+}
+
+/* ---- Formulario de registro contable ---- */
+let accForm = {id:'', direction:'egreso', status:'pagado', imgs:[], added:[], orig:[]};
+function ivaOptions(sel){
+  const list = [0,5,19]; if(list.indexOf(Number(sel))<0) list.push(Number(sel));
+  return list.map(r=>`<option value="${r}" ${Number(sel)===r?'selected':''}>${r}%</option>`).join('');
+}
+function openAccModal(id, preImgs){
+  ensureAcc();
+  const ex = id ? accById(id) : null;
+  const d = ex ? JSON.parse(JSON.stringify(ex)) : {
+    id:'', direction:'egreso', docType:'Factura', number:'', date:todayISO(), third:'', nit:'', concept:'',
+    category:'', subcategory:'', total:'', ivaRate: state.accounting.lastIva.egreso, status:'pagado',
+    paidDate:todayISO(), dueDate:'', method:'Efectivo', note:'', imgs:[], txId:'', addToTx:true
+  };
+  d.imgs = d.imgs || [];
+  const orig = d.imgs.slice();
+  if(preImgs && preImgs.length) d.imgs = d.imgs.concat(preImgs);
+  accForm = {id:d.id, direction:d.direction, status:d.status, imgs:d.imgs.slice(), added:(preImgs||[]).slice(), orig};
+  const type = d.direction==='egreso' ? 'expense' : 'income';
+  const cats = catNames(type);
+  if(!d.category || cats.indexOf(d.category)<0) d.category = d.category || cats[0] || '';
+  const catOpts = (cats.indexOf(d.category)<0 && d.category ? [d.category] : []).concat(cats);
+  openModal(`
+    <div class="modal-head"><h3>${ex?'Editar registro':'Nuevo registro contable'}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="seg" id="accDirSeg">
+      <button type="button" data-d="egreso" class="${d.direction==='egreso'?'active':''}">Egreso (compra / gasto)</button>
+      <button type="button" data-d="ingreso" class="${d.direction==='ingreso'?'active':''}">Ingreso (venta)</button>
+    </div>
+
+    <div class="section-label">Fotos del documento</div>
+    <div class="photo-strip" id="accPhotoStrip"></div>
+    <div class="two-col" style="margin-top:8px;">
+      <button type="button" class="btn secondary sm" onclick="pickPhoto('cam','form')">📷 Cámara</button>
+      <button type="button" class="btn secondary sm" onclick="pickPhoto('gal','form')">🖼️ Galería</button>
+    </div>
+
+    <div class="section-label">Datos</div>
+    <div class="two-col">
+      <div class="field"><label>Tipo de documento</label>
+        <select id="accDocType">${ACC_DOC_TYPES.map(t=>`<option ${t===d.docType?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div class="field"><label>N.º de documento</label><input id="accNumber" value="${escAttr(d.number)}" placeholder="Ej. FE-1024"></div>
+    </div>
+    <div class="two-col">
+      <div class="field"><label>Fecha del documento</label><input id="accDate" type="date" value="${escAttr(d.date)}"></div>
+      <div class="field"><label>NIT / CC (opcional)</label><input id="accNit" value="${escAttr(d.nit)}" inputmode="numeric"></div>
+    </div>
+    <div class="field"><label id="accThirdLbl">${d.direction==='egreso'?'Proveedor':'Cliente'}</label><input id="accThird" value="${escAttr(d.third)}" placeholder="Nombre o razón social"></div>
+    <div class="field"><label>Concepto</label><input id="accConcept" value="${escAttr(d.concept)}" placeholder="Ej. Insumos odontológicos"></div>
+
+    <div class="two-col">
+      <div class="field"><label>Valor total ($)</label><input id="accTotal" type="number" inputmode="numeric" step="1" value="${escAttr(d.total)}"></div>
+      <div class="field"><label>IVA incluido</label><select id="accIva">${ivaOptions(d.ivaRate)}</select></div>
+    </div>
+    <div class="li-sub" id="accCalc" style="margin:-4px 0 12px;"></div>
+
+    <div class="two-col">
+      <div class="field"><label>Categoría</label><select id="accCat">${catOpts.map(c=>`<option ${c===d.category?'selected':''}>${escTxt(c)}</option>`).join('')}</select></div>
+      <div class="field"><label>Subcategoría</label><select id="accSub">${subSelectHtml(type, d.category, d.subcategory)}</select></div>
+    </div>
+
+    <div class="section-label">Pago</div>
+    <div class="seg" id="accStatusSeg">
+      <button type="button" data-s="pagado" class="${d.status==='pagado'?'active':''}">Pagado</button>
+      <button type="button" data-s="pendiente" class="${d.status==='pendiente'?'active':''}">Pendiente</button>
+    </div>
+    <div id="accPaidBox" class="two-col" style="margin-top:10px;${d.status==='pagado'?'':'display:none;'}">
+      <div class="field"><label>Fecha de pago</label><input id="accPaidDate" type="date" value="${escAttr(d.paidDate||d.date)}"></div>
+      <div class="field"><label>Medio de pago</label><select id="accMethod">${ACC_METHODS.map(m=>`<option ${m===d.method?'selected':''}>${m}</option>`).join('')}</select></div>
+    </div>
+    <div id="accDueBox" class="field" style="margin-top:10px;${d.status==='pendiente'?'':'display:none;'}"><label>Fecha de vencimiento</label><input id="accDueDate" type="date" value="${escAttr(d.dueDate)}"></div>
+
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0 10px;">
+      <input type="checkbox" id="accAddTx" ${d.addToTx!==false?'checked':''}> Reflejar en Ingresos/Gastos cuando esté pagado
+    </label>
+    <div class="field"><label>Nota (opcional)</label><input id="accNote" value="${escAttr(d.note)}"></div>
+
+    <button class="btn block" onclick="saveAccDoc()">${ex?'Guardar cambios':'Guardar registro'}</button>
+    ${ex?`<button class="btn danger block" style="margin-top:8px;" onclick="deleteAccDoc('${ex.id}')">Eliminar registro</button>`:''}
+  `);
+  renderAccPhotoStrip();
+  const updCalc = ()=>{
+    const c = accCalc(document.getElementById('accTotal').value, document.getElementById('accIva').value);
+    document.getElementById('accCalc').textContent = 'Base: '+fmt(c.base)+'  ·  IVA: '+fmt(c.iva)+'  ·  Total: '+fmt(c.total);
+  };
+  updCalc();
+  document.getElementById('accTotal').addEventListener('input', updCalc);
+  document.getElementById('accIva').addEventListener('change', updCalc);
+  document.querySelectorAll('#accDirSeg button').forEach(b=>b.addEventListener('click', ()=>{
+    document.querySelectorAll('#accDirSeg button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); accForm.direction = b.dataset.d;
+    const tp = accForm.direction==='egreso' ? 'expense' : 'income';
+    const cs = catNames(tp);
+    document.getElementById('accCat').innerHTML = cs.map(c=>`<option>${escTxt(c)}</option>`).join('');
+    document.getElementById('accSub').innerHTML = subSelectHtml(tp, cs[0], '');
+    document.getElementById('accThirdLbl').textContent = accForm.direction==='egreso' ? 'Proveedor' : 'Cliente';
+    document.getElementById('accIva').innerHTML = ivaOptions(state.accounting.lastIva[accForm.direction]);
+    updCalc();
+  }));
+  document.querySelectorAll('#accStatusSeg button').forEach(b=>b.addEventListener('click', ()=>{
+    document.querySelectorAll('#accStatusSeg button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); accForm.status = b.dataset.s;
+    document.getElementById('accPaidBox').style.display = accForm.status==='pagado' ? '' : 'none';
+    document.getElementById('accDueBox').style.display = accForm.status==='pendiente' ? '' : 'none';
+  }));
+  document.getElementById('accCat').addEventListener('change', e=>{
+    const tp = accForm.direction==='egreso' ? 'expense' : 'income';
+    document.getElementById('accSub').innerHTML = subSelectHtml(tp, e.target.value, '');
+  });
+}
+function renderAccPhotoStrip(){
+  const box = document.getElementById('accPhotoStrip'); if(!box) return;
+  box.innerHTML = accForm.imgs.length ? accForm.imgs.map((id,i)=>`
+    <div class="ph"><img data-thumb="${id}" alt="Foto ${i+1}" onclick="openViewer(accForm.imgs, ${i}, 'documento')"><button type="button" class="ph-rm" onclick="accRemovePhoto(${i})" aria-label="Quitar foto">✕</button></div>`).join('')
+    : '<div class="li-sub">Aún sin fotos. Puedes guardar el registro sin foto y agregarla después.</div>';
+  hydrateThumbs(box);
+}
+function accRemovePhoto(i){
+  const id = accForm.imgs[i];
+  accForm.imgs.splice(i,1);
+  const k = accForm.added.indexOf(id);
+  if(k>=0){ accForm.added.splice(k,1); delImage(id).catch(()=>{}); }   // foto recién tomada y descartada
+  renderAccPhotoStrip();
+}
+function saveAccDoc(){
+  ensureAcc();
+  const g = id => document.getElementById(id);
+  const total = Math.round(parseFloat(g('accTotal').value)||0);
+  if(total<=0){ alert('Ingresa el valor total del documento.'); return; }
+  const direction = accForm.direction, status = accForm.status;
+  const rate = Number(g('accIva').value)||0;
+  const c = accCalc(total, rate);
+  const number = g('accNumber').value.trim(), third = g('accThird').value.trim();
+  if(number && third){
+    const dup = accDocs().find(x=> x.id!==accForm.id && x.direction===direction && (x.number||'').toLowerCase()===number.toLowerCase() && (x.third||'').toLowerCase()===third.toLowerCase());
+    if(dup && !confirm('Ya existe un registro con el mismo número ('+number+') y '+(direction==='egreso'?'proveedor':'cliente')+'. ¿Guardar de todos modos?')) return;
+  }
+  const date = g('accDate').value || todayISO();
+  const doc = {
+    id: accForm.id || uid(), direction, docType: g('accDocType').value, number, date,
+    third, nit: g('accNit').value.trim(), concept: g('accConcept').value.trim(),
+    category: g('accCat').value, subcategory: g('accSub').value,
+    total, ivaRate: rate, base: c.base, iva: c.iva, status,
+    paidDate: status==='pagado' ? (g('accPaidDate').value || date) : '',
+    method: status==='pagado' ? g('accMethod').value : '',
+    dueDate: status==='pendiente' ? g('accDueDate').value : '',
+    note: g('accNote').value.trim(), imgs: accForm.imgs.slice(),
+    addToTx: g('accAddTx').checked, txId: '', created: todayISO()
+  };
+  const old = accForm.id ? accById(accForm.id) : null;
+  if(old){ doc.txId = old.txId || ''; doc.created = old.created || doc.created; }
+  syncAccTx(doc);
+  if(old) Object.assign(old, doc); else accDocs().push(doc);
+  state.accounting.lastIva[direction] = rate;
+  // fotos quitadas de un registro existente
+  (accForm.orig||[]).forEach(id=>{ if(doc.imgs.indexOf(id)<0) delImage(id).catch(()=>{}); });
+  saveState(); closeModal(); renderAll();
+  toast('Registro guardado');
+}
+function syncAccTx(doc){
+  const type = doc.direction==='egreso' ? 'expense' : 'income';
+  const want = doc.addToTx && doc.status==='pagado';
+  if(want){
+    const note = [doc.docType + (doc.number?' '+doc.number:''), doc.third].filter(Boolean).join(' · ');
+    const data = {type, category: doc.category||'Otros', subcategory: doc.subcategory||'', subcategory2:'', amount: doc.total, date: doc.paidDate||doc.date, note};
+    const tx = doc.txId && state.transactions.find(t=>t.id===doc.txId);
+    if(tx) Object.assign(tx, data);
+    else { doc.txId = uid(); state.transactions.push(Object.assign({id:doc.txId}, data)); }
+  } else if(doc.txId){
+    state.transactions = state.transactions.filter(t=>t.id!==doc.txId);
+    doc.txId = '';
+  }
+}
+function deleteAccDoc(id){
+  const d = accById(id); if(!d) return;
+  if(!confirm('¿Eliminar este registro'+((d.imgs||[]).length?' y sus '+d.imgs.length+' foto(s)':'')+'? No se puede deshacer.')) return;
+  (d.imgs||[]).forEach(i=>delImage(i).catch(()=>{}));
+  if(d.txId) state.transactions = state.transactions.filter(t=>t.id!==d.txId);
+  state.accounting.docs = accDocs().filter(x=>x.id!==id);
+  saveState(); closeModal(); renderAll();
+}
+
+/* ---- Detalle (consulta posterior) ---- */
+function openAccDetail(id){
+  const d = accById(id); if(!d) return;
+  const isOut = d.direction==='egreso';
+  const overdue = d.status==='pendiente' && d.dueDate && d.dueDate < todayISO();
+  const row = (k,v)=> v ? `<div class="drow"><span>${k}</span><b>${v}</b></div>` : '';
+  openModal(`
+    <div class="modal-head"><h3>${escTxt(d.docType)}${d.number?' '+escTxt(d.number):''}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div style="margin-bottom:10px;">
+      <span class="pill ${isOut?'expense':'income'}">${isOut?'Egreso':'Ingreso'}</span>
+      <span class="pill ${d.status==='pagado'?'income':(overdue?'expense':'warn')}">${d.status==='pagado'?'Pagado':(overdue?'Vencido':'Pendiente')}</span>
+    </div>
+    <div class="photo-strip" id="accDetailStrip">${(d.imgs||[]).map((im,i)=>`<div class="ph"><img data-thumb="${im}" alt="Foto ${i+1}" onclick="openViewer(accById('${d.id}').imgs, ${i}, '${escAttr((d.third||d.docType).replace(/[^\w]+/g,'_'))}_${d.date}')"></div>`).join('') || '<div class="li-sub">Sin fotos adjuntas.</div>'}</div>
+    <div style="margin-top:12px;">
+      ${row('Fecha', d.date)}
+      ${row(isOut?'Proveedor':'Cliente', escTxt(d.third)+(d.nit?' · '+escTxt(d.nit):''))}
+      ${row('Concepto', escTxt(d.concept))}
+      ${row('Categoría', escTxt(d.category)+(d.subcategory?' › '+escTxt(d.subcategory):''))}
+      ${row('Base', fmt(d.base))}
+      ${row('IVA '+d.ivaRate+'%', fmt(d.iva))}
+      ${row('Total', fmt(d.total))}
+      ${d.status==='pagado' ? row('Pagado el', d.paidDate+(d.method?' · '+escTxt(d.method):'')) : row('Vence', d.dueDate||'sin fecha')}
+      ${row('Nota', escTxt(d.note))}
+    </div>
+    <div class="li-sub" style="margin:10px 0;">Tip: el comprobante de pago de esta factura va como otra foto de este mismo registro (no lo registres aparte, así no se duplica el gasto).</div>
+    <div class="two-col">
+      <button class="btn secondary sm" onclick="accPhotoTarget='detail:${d.id}';pickPhoto('cam','detail:${d.id}')">📷 Agregar foto</button>
+      <button class="btn secondary sm" onclick="pickPhoto('gal','detail:${d.id}')">🖼️ Desde galería</button>
+    </div>
+    <div class="two-col" style="margin-top:8px;">
+      <button class="btn sm" onclick="closeModal();openAccModal('${d.id}')">✏️ Editar</button>
+      <button class="btn secondary sm" onclick="accTogglePaid('${d.id}')">${d.status==='pagado'?'↩ Marcar pendiente':'✅ Marcar pagado'}</button>
+    </div>
+  `);
+  hydrateThumbs(document.getElementById('accDetailStrip'));
+}
+function accTogglePaid(id){
+  const d = accById(id); if(!d) return;
+  if(d.status==='pagado'){ d.status='pendiente'; d.paidDate=''; d.method=''; }
+  else { d.status='pagado'; d.paidDate=todayISO(); d.method=d.method||'Transferencia'; d.dueDate=''; }
+  syncAccTx(d); saveState(); renderAll(); openAccDetail(id);
+}
+
+/* ---- Visor de fotos ---- */
+let viewer = {ids:[], idx:0, zoom:0, name:'documento'};
+const ZOOMS = [100, 220, 380];
+function openViewer(ids, idx, name){
+  viewer = {ids: ids.slice(), idx: idx||0, zoom: 0, name: name||'documento'};
+  document.getElementById('imgViewer').classList.add('show');
+  showViewerImage();
+}
+function showViewerImage(){
+  const id = viewer.ids[viewer.idx];
+  const img = document.getElementById('viewerImg');
+  document.getElementById('viewerCount').textContent = (viewer.idx+1)+' / '+viewer.ids.length;
+  document.getElementById('vwPrev').style.visibility = viewer.idx>0 ? 'visible' : 'hidden';
+  document.getElementById('vwNext').style.visibility = viewer.idx<viewer.ids.length-1 ? 'visible' : 'hidden';
+  img.style.width = ZOOMS[viewer.zoom]+'%';
+  img.removeAttribute('src'); img.alt = 'Cargando…';
+  getImage('full', id).then(src=>{
+    if(viewer.ids[viewer.idx]!==id) return;
+    if(src){ img.src = src; img.alt = 'Foto del documento'; }
+    else img.alt = 'Esta foto no está disponible en este dispositivo.';
+  }).catch(()=>{ img.alt = 'No se pudo cargar la foto.'; });
+}
+function closeViewer(){ document.getElementById('imgViewer').classList.remove('show'); document.getElementById('viewerImg').removeAttribute('src'); }
+async function shareViewerImage(){
+  const id = viewer.ids[viewer.idx];
+  try{
+    const src = await getImage('full', id); if(!src) return;
+    const blob = await (await fetch(src)).blob();
+    await deliverFile(blob, (viewer.name||'documento')+'_'+(viewer.idx+1)+'.jpg');
+  }catch(e){ alert('No se pudo compartir la foto: '+e.message); }
+}
+
+/* ---- Listado, KPIs y resumen ---- */
+let accFilter = 'all', accSearch = '', accMonth = '';
+function accFiltered(){
+  const q = accSearch.trim().toLowerCase();
+  return accDocs().filter(d=>{
+    if(accFilter==='egreso' && d.direction!=='egreso') return false;
+    if(accFilter==='ingreso' && d.direction!=='ingreso') return false;
+    if(accFilter==='pendiente' && d.status!=='pendiente') return false;
+    if(accMonth && d.date.slice(0,7)!==accMonth) return false;
+    if(q){
+      const hay = [d.third,d.concept,d.number,d.nit,d.note,d.category,d.subcategory,d.docType].join(' ').toLowerCase();
+      if(hay.indexOf(q)<0) return false;
+    }
+    return true;
+  }).sort((a,b)=> b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+}
+function renderAccKpis(){
+  const docs = accDocs(), ym = todayISO().slice(0,7);
+  const sum = (a,f)=>a.reduce((s,d)=>s+f(d),0);
+  const m = docs.filter(d=>d.date.slice(0,7)===ym);
+  const egr = m.filter(d=>d.direction==='egreso'), ing = m.filter(d=>d.direction==='ingreso');
+  const ivaNeto = sum(ing,d=>d.iva) - sum(egr,d=>d.iva);
+  const porPagar = sum(docs.filter(d=>d.direction==='egreso'&&d.status==='pendiente'),d=>d.total);
+  const porCobrar = sum(docs.filter(d=>d.direction==='ingreso'&&d.status==='pendiente'),d=>d.total);
+  const set = (id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
+  set('accKEgr', fmt(sum(egr,d=>d.total)));
+  set('accKIng', fmt(sum(ing,d=>d.total)));
+  set('accKIva', fmt(ivaNeto));
+  set('accKIvaSub', ivaNeto>=0 ? 'IVA por pagar (est.)' : 'IVA a favor (est.)');
+  set('accKPend', fmt(porPagar));
+  set('accKPendSub', 'Por cobrar: '+fmt(porCobrar));
+}
+function renderAccList(){
+  const box = document.getElementById('accList'); if(!box) return;
+  const all = accDocs();
+  // selector de mes
+  const sel = document.getElementById('accMonthSel');
+  const months = Array.from(new Set(all.map(d=>d.date.slice(0,7)))).sort().reverse();
+  sel.innerHTML = '<option value="">Todos los meses</option>' + months.map(m=>`<option value="${m}" ${m===accMonth?'selected':''}>${monthLabel(m)}</option>`).join('');
+  const items = accFiltered();
+  if(!all.length){
+    box.innerHTML = '<div class="empty"><div class="big">🧾</div>Aún no hay registros.<br>Toca <b>📷 Fotografiar factura</b> para empezar.<br><span style="font-size:11.5px;">Si ya registraste la factura, el comprobante de pago va como otra foto del mismo registro.</span></div>';
+    return;
+  }
+  if(!items.length){ box.innerHTML = '<div class="empty"><div class="big">🔎</div>Nada coincide con ese filtro.</div>'; return; }
+  const today = todayISO();
+  box.innerHTML = items.map(d=>{
+    const isOut = d.direction==='egreso';
+    const overdue = d.status==='pendiente' && d.dueDate && d.dueDate < today;
+    const first = (d.imgs||[])[0] || '';
+    return `<div class="list-item" style="cursor:pointer;" onclick="openAccDetail('${d.id}')">
+      <div class="acc-thumb" data-thumb="${first}">${first?'':'🧾'}</div>
+      <div class="li-body">
+        <div class="li-title">${escTxt(d.third || d.concept || d.docType)}</div>
+        <div class="li-sub">${d.date} · ${escTxt(d.docType)}${d.number?' '+escTxt(d.number):''}${(d.imgs||[]).length?' · 📎'+d.imgs.length:''}</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="li-amount ${isOut?'expense':'income'}">${isOut?'-':'+'}${fmt(d.total)}</div>
+        <span class="pill ${d.status==='pagado'?'income':(overdue?'expense':'warn')}" style="font-size:10px;">${d.status==='pagado'?'Pagado':(overdue?'Vencido':'Pendiente')}</span>
+      </div>
+    </div>`;
+  }).join('');
+  hydrateThumbs(box);
+}
+function renderAccSummary(){
+  const box = document.getElementById('accSummary'); if(!box) return;
+  const docs = accDocs();
+  const by = {};
+  docs.forEach(d=>{
+    const k = d.date.slice(0,7);
+    const r = by[k] || (by[k] = {egr:0, ing:0, ivaE:0, ivaI:0});
+    if(d.direction==='egreso'){ r.egr += d.total; r.ivaE += d.iva; } else { r.ing += d.total; r.ivaI += d.iva; }
+  });
+  const keys = Object.keys(by).sort().reverse().slice(0,12);
+  if(!keys.length){ box.innerHTML = '<div class="li-sub">El resumen aparece cuando registres documentos.</div>'; return; }
+  box.innerHTML = `<div class="sched-wrap"><table class="sched"><thead><tr><th>Mes</th><th>Egresos</th><th>Ingresos</th><th>IVA neto</th></tr></thead><tbody>
+    ${keys.map(k=>{ const r=by[k]; return `<tr><td>${monthLabel(k)}</td><td>${fmt(r.egr)}</td><td>${fmt(r.ing)}</td><td>${fmt(r.ivaI-r.ivaE)}</td></tr>`; }).join('')}
+  </tbody></table></div>
+  <div class="li-sub" style="margin-top:8px;">IVA neto = IVA de ingresos − IVA de egresos (positivo: por pagar; negativo: a favor). Es un control de apoyo con los datos que registres; no reemplaza la contabilidad ni la declaración oficial.</div>`;
+}
+async function renderAccStorage(){
+  const box = document.getElementById('accStorage'); if(!box) return;
+  const used = allReferencedImgIds();
+  let txt = 'Fotos guardadas: '+used.length;
+  try{
+    if(navigator.storage && navigator.storage.estimate){
+      const e = await navigator.storage.estimate();
+      if(e && e.usage!=null) txt += ' · espacio usado en este dispositivo: ~'+(e.usage/1048576).toFixed(1)+' MB';
+    }
+  }catch(e){}
+  let orphans = [];
+  try{
+    const keys = await allImageIds();
+    const set = new Set(used);
+    orphans = keys.filter(k=>!set.has(k));
+  }catch(e){}
+  window._accOrphans = orphans;
+  box.innerHTML = escTxt(txt) + (orphans.length ? `<div style="margin-top:8px;"><b>${orphans.length} foto(s) sin registro</b> (por ejemplo, si cerraste el formulario antes de guardar).
+    <div class="two-col" style="margin-top:6px;"><button class="btn secondary sm" onclick="openAccModal(null, window._accOrphans.slice())">Recuperar</button><button class="btn danger sm" onclick="discardOrphans()">Descartar</button></div></div>` : '');
+}
+function discardOrphans(){
+  const o = window._accOrphans||[]; if(!o.length) return;
+  if(!confirm('¿Eliminar '+o.length+' foto(s) sin registro?')) return;
+  Promise.all(o.map(id=>delImage(id))).then(()=>{ renderAccStorage(); toast('Fotos eliminadas'); });
+}
+function renderAcc(){
+  ensureAcc();
+  safe(renderAccKpis, 'contabilidad KPIs');
+  safe(renderAccList, 'contabilidad lista');
+  safe(renderAccSummary, 'contabilidad resumen');
+  safe(renderAccStorage, 'contabilidad almacenamiento');
+}
+
+/* ---- Exportación y respaldo con fotos ---- */
+async function exportAccCsv(){
+  const q = v => '"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  let csv = '﻿fecha,direccion,tipo_documento,numero,tercero,nit,concepto,categoria,subcategoria,base,iva_pct,iva,total,estado,fecha_pago,vence,medio,nota,fotos\n';
+  accDocs().slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(d=>{
+    csv += [d.date, d.direction, d.docType, d.number, d.third, d.nit, d.concept, d.category, d.subcategory, d.base, d.ivaRate, d.iva, d.total, d.status, d.paidDate, d.dueDate, d.method, d.note, (d.imgs||[]).length].map(q).join(',')+'\n';
+  });
+  const r = await deliverFile(new Blob([csv],{type:'text/csv;charset=utf-8'}), 'contabilidad_'+todayISO()+'.csv');
+  if(r==='downloaded') toast('Archivo descargado');
+}
+async function exportFullBackup(){
+  try{
+    toast('Preparando respaldo con fotos…', 0);
+    state.lastBackup = todayISO(); saveState();
+    const images = {};
+    for(const id of allReferencedImgIds()){
+      const [full, thumb] = await Promise.all([getImage('full',id), getImage('thumb',id)]);
+      if(full) images[id] = {full, thumb};
+    }
+    const payload = {format:'finpersonal-full-v1', exported:new Date().toISOString(), state, images};
+    const blob = new Blob([JSON.stringify(payload)], {type:'application/json'});
+    hideToast();
+    const r = await deliverFile(blob, 'finpersonal_respaldo_completo_'+todayISO()+'.json');
+    renderAlerts();
+    if(r==='downloaded') toast('Respaldo descargado');
+  }catch(e){ hideToast(); alert('No se pudo crear el respaldo: '+e.message); }
+}
+async function restoreFullBackup(parsed){
+  if(!confirm('Esto reemplazará TODOS tus datos y fotos actuales por los del respaldo. ¿Continuar?')) return;
+  try{
+    toast('Restaurando…', 0);
+    const imgs = parsed.images || {};
+    for(const id of Object.keys(imgs)){ await putImage(id, imgs[id].full, imgs[id].thumb || imgs[id].full); }
+    thumbCache.clear();
+    state = Object.assign(defaultState(), parsed.state);
+    ensureCategories(); ensureAcc();
+    saveState(); applyTheme(); hideToast(); renderAll();
+    alert('Respaldo completo restaurado ('+Object.keys(imgs).length+' fotos).');
+  }catch(e){ hideToast(); alert('No se pudo restaurar: '+e.message); }
+}
+
+/* ---- Conexión con la interfaz ---- */
+document.getElementById('accCamBtn').addEventListener('click', ()=>pickPhoto('cam','new'));
+document.getElementById('accGalBtn').addEventListener('click', ()=>pickPhoto('gal','new'));
+document.getElementById('accNewBtn').addEventListener('click', ()=>openAccModal());
+document.getElementById('accCamInput').addEventListener('change', e=>handlePhotoFiles(e.target.files));
+document.getElementById('accGalInput').addEventListener('change', e=>handlePhotoFiles(e.target.files));
+document.getElementById('accSearchInput').addEventListener('input', e=>{ accSearch = e.target.value; renderAccList(); });
+document.getElementById('accMonthSel').addEventListener('change', e=>{ accMonth = e.target.value; renderAccList(); });
+document.querySelectorAll('#accFilterChips .chip').forEach(c=>c.addEventListener('click', ()=>{
+  document.querySelectorAll('#accFilterChips .chip').forEach(x=>x.classList.remove('active'));
+  c.classList.add('active'); accFilter = c.dataset.f; renderAccList();
+}));
+document.getElementById('accExportCsvBtn').addEventListener('click', exportAccCsv);
+document.getElementById('accFullBackupBtn').addEventListener('click', exportFullBackup);
+document.getElementById('fullBackupBtn').addEventListener('click', exportFullBackup);
+document.getElementById('vwClose').addEventListener('click', closeViewer);
+document.getElementById('vwPrev').addEventListener('click', ()=>{ if(viewer.idx>0){ viewer.idx--; viewer.zoom=0; showViewerImage(); } });
+document.getElementById('vwNext').addEventListener('click', ()=>{ if(viewer.idx<viewer.ids.length-1){ viewer.idx++; viewer.zoom=0; showViewerImage(); } });
+document.getElementById('vwZoom').addEventListener('click', ()=>{ viewer.zoom = (viewer.zoom+1)%ZOOMS.length; document.getElementById('viewerImg').style.width = ZOOMS[viewer.zoom]+'%'; });
+document.getElementById('vwShare').addEventListener('click', shareViewerImage);
+
+/* ======================= PRESUPUESTO Y LISTAS DE COMPRAS ======================= */
+const BUD_DEFAULT_CATS = [
+  ['Mercado Plaza','🧺','Hogar','Plaza'],['Carnes','🥩','Hogar','Mercado'],['Lácteos','🥛','Hogar','Mercado'],
+  ['Mercado','🛒','Hogar','Mercado'],['Granos','🌾','Hogar','Mercado'],['Frutas','🍎','Hogar','Plaza'],
+  ['Verduras','🥦','Hogar','Plaza'],['Tubérculo','🥔','Hogar','Plaza'],['Aseo','🧽','Hogar','Aseo'],
+  ['Aseo personal','🪥','Hogar','Aseo'],['Droguería','💊','Salud','Medicamentos'],['Medicamentos','🩺','Salud','Medicamentos'],
+  ['Ferretería','🔧','Otros',''],['Finca','🌱','Otros',''],['Semillas','🌰','Otros',''],['Veterinaria','🐾','Otros',''],
+  ['Gasolina','⛽','Transporte','Combustible'],['Ropa','👕','Otros',''],['Tecnología','💻','Otros',''],
+  ['Encargos','📦','Otros',''],['Otros','🏷️','Otros','']
+];
+const BUD_MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+let budMonth = todayISO().slice(0,7), budOpenList = null, budGroup = 'cat';
+const budNorm = s => String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const budLongMonth = ym => BUD_MESES[Number(ym.slice(5,7))-1]+' '+ym.slice(0,4);
+const budShiftMonth = (ym,n) => { const t = Number(ym.slice(0,4))*12 + Number(ym.slice(5,7))-1+n; return Math.floor(t/12)+'-'+String(t%12+1).padStart(2,'0'); };
+/* Pesos: acepta 3500, 3.500, $3,500.00 */
+function budMoney(v){
+  let s = String(v==null?'':v).replace(/[^\d.,]/g,'');
+  s = s.replace(/[.,]\d{1,2}$/,'').replace(/\D/g,'');
+  return s ? Number(s) : 0;
+}
+function budQtyNum(v){ const n = parseFloat(String(v==null?'':v).replace(',','.')); return n>0 ? n : 1; }
+const budQtyTxt = n => String(Math.round(n*1000)/1000).replace('.',',');
+/* "3 lbs" = 3 unidades de libra; "2000 grs" = una presentación de 2000 grs */
+function budParseQty(txt){
+  const s = String(txt||'').trim();
+  const m = s.match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/);
+  if(!m) return {qty:1, unit:s};
+  const unit = m[2].trim();
+  if(/^(g|gr|grs|gms?|gramos?|ml|mls|cc|mg|cm)\b/i.test(unit)) return {qty:1, unit:s};
+  return {qty:budQtyNum(m[1]), unit};
+}
+function ensureBud(){
+  if(!state.budget || typeof state.budget!=='object') state.budget = {};
+  const b = state.budget;
+  if(!Array.isArray(b.cats) || !b.cats.length) b.cats = BUD_DEFAULT_CATS.map(c=>({name:c[0], icon:c[1], fin:c[2], sub:c[3]}));
+  if(!b.cats.some(c=>c.name==='Otros')) b.cats.push({name:'Otros', icon:'🏷️', fin:'Otros', sub:''});
+  if(!Array.isArray(b.products)) b.products = [];
+  if(!Array.isArray(b.lists)) b.lists = [];
+  if(!b.caps || typeof b.caps!=='object') b.caps = {};
+  return b;
+}
+const budList = id => ensureBud().lists.find(l=>l.id===id);
+const budProd = id => ensureBud().products.find(p=>p.id===id);
+const budCat = name => ensureBud().cats.find(c=>c.name===name) || ensureBud().cats.find(c=>c.name==='Otros');
+const budItemEst = i => Math.round(i.qty*i.price);
+const budItemVal = i => i.done && i.paid!=null ? i.paid : budItemEst(i);
+const budSum = (a,f) => a.reduce((s,x)=>s+f(x),0);
+/* Topes vigentes: los del mes, o los del último mes anterior que tenga */
+function budCapsFor(ym){
+  const caps = ensureBud().caps;
+  const k = Object.keys(caps).filter(m=>m<=ym).sort().pop();
+  return k ? {total:caps[k].total||0, cats:Object.assign({},caps[k].cats)} : {total:0, cats:{}};
+}
+function budMonthData(ym){
+  const caps = budCapsFor(ym), by = {};
+  ensureBud().cats.forEach(c=>{ by[c.name] = {cap:caps.cats[c.name]||0, bought:0, pend:0}; });
+  ensureBud().lists.filter(l=>l.date.slice(0,7)===ym).forEach(l=> l.items.forEach(i=>{
+    const r = by[budCat(i.cat).name];
+    if(i.done) r.bought += budItemVal(i);
+    else if(!l.closed) r.pend += budItemEst(i);
+  }));
+  const rows = Object.values(by);
+  const sumCaps = budSum(rows,r=>r.cap);
+  return {by, sumCaps, total:caps.total||sumCaps, bought:budSum(rows,r=>r.bought), pend:budSum(rows,r=>r.pend)};
+}
+function budAlerts(){
+  const d = budMonthData(todayISO().slice(0,7)), out = [];
+  if(d.total && d.bought>d.total) out.push('el presupuesto total de compras del mes por '+fmt(d.bought-d.total));
+  Object.keys(d.by).forEach(k=>{ const r=d.by[k]; if(r.cap && r.bought>r.cap) out.push(k+' por '+fmt(r.bought-r.cap)); });
+  return out;
+}
+
+/* ---- Pantallas ---- */
+function renderBud(){
+  const root = document.getElementById('budRoot'); if(!root) return;
+  ensureBud();
+  if(budOpenList && !budList(budOpenList)) budOpenList = null;
+  root.innerHTML = budOpenList ? budListHtml(budList(budOpenList)) : budHomeHtml();
+}
+function budBar(bought, pend, cap){
+  const max = Math.max(cap, bought+pend); if(!max) return '';
+  const w = v => (v/max*100).toFixed(2);
+  return `<div class="bud-bar">${bought?`<i style="width:${w(bought)}%"></i>`:''}${pend?`<i class="pend" style="width:${w(pend)}%"></i>`:''}</div>`;
+}
+function budListCard(l){
+  const done = l.items.filter(i=>i.done).length, tot = budSum(l.closed?l.items.filter(i=>i.done):l.items, budItemVal);
+  return `<div class="list-item" style="cursor:pointer;" onclick="budShow('${l.id}')">
+    <div class="li-ic ${l.closed?'income':'invest'}">${l.closed?'✓':'🛒'}</div>
+    <div class="li-body"><div class="li-title">${escTxt(l.name)}</div><div class="li-sub">${l.date} · ${done} de ${l.items.length} comprados</div></div>
+    <div style="text-align:right;"><div class="li-amount">${fmt(tot)}</div><span class="pill ${l.closed?'income':'warn'}" style="font-size:10px;">${l.closed?'Finalizada':'Abierta'}</span></div>
+  </div>`;
+}
+function budHomeHtml(){
+  const b = ensureBud(), d = budMonthData(budMonth), avail = d.total-d.bought-d.pend;
+  const lists = b.lists.filter(l=>l.date.slice(0,7)===budMonth).sort((x,y)=>(x.closed?1:0)-(y.closed?1:0)||y.date.localeCompare(x.date));
+  const others = b.lists.filter(l=>!l.closed && l.date.slice(0,7)!==budMonth);
+  const cats = b.cats.filter(c=>{ const r=d.by[c.name]; return r.cap||r.bought||r.pend; });
+  return `
+    <div class="bud-month"><button class="icon-btn" aria-label="Mes anterior" onclick="budMoveMonth(-1)">‹</button><b>${budLongMonth(budMonth)}</b><button class="icon-btn" aria-label="Mes siguiente" onclick="budMoveMonth(1)">›</button></div>
+    <div class="grid-kpi">
+      <div class="kpi"><div class="label">Presupuesto</div><div class="value">${d.total?fmt(d.total):'—'}</div><div class="sub">${d.total?'Tope del mes':'Sin definir'}</div></div>
+      <div class="kpi"><div class="label">Comprado</div><div class="value">${fmt(d.bought)}</div><div class="sub">${d.total?Math.round(d.bought/d.total*100)+' % del tope':'En listas del mes'}</div></div>
+      <div class="kpi neu"><div class="label">Por comprar</div><div class="value">${fmt(d.pend)}</div><div class="sub">Estimado en listas</div></div>
+      <div class="kpi ${d.total?(avail<0?'neg':'pos'):''}"><div class="label">Disponible</div><div class="value">${d.total?fmt(avail):'—'}</div><div class="sub">${d.total&&avail<0?'⚠️ Te pasarías del tope':'Después de comprar todo'}</div></div>
+    </div>
+    <button class="btn block" style="margin-bottom:8px;" onclick="budListForm()">+ Nueva lista de compras</button>
+    <div class="bud-actions">
+      <button class="btn secondary" onclick="budCapsForm()">🎯 Topes</button>
+      <button class="btn secondary" onclick="budProducts()">📚 Productos</button>
+      <button class="btn secondary" onclick="budImportForm()">⇪ Importar</button>
+    </div>
+    <div class="card"><h3>Listas del mes</h3>${lists.map(budListCard).join('') || '<div class="empty"><div class="big">🛒</div>No hay listas en este mes.</div>'}</div>
+    ${others.length?`<div class="card"><h3>Listas abiertas de otros meses</h3>${others.map(budListCard).join('')}</div>`:''}
+    <div class="card"><h3>Presupuesto por categoría</h3>
+      ${cats.length?`<div class="bud-leg"><span>Comprado</span><span class="pend">Por comprar</span></div>`+cats.map(c=>{
+        const r = d.by[c.name], use = r.bought+r.pend, left = r.cap-use;
+        const st = !r.cap ? 'Sin tope' : r.bought>r.cap ? `<span class="bud-over">⚠️ Superado por ${fmt(r.bought-r.cap)}</span>` : left<0 ? `<span class="bud-over">⚠️ Se pasaría por ${fmt(-left)}</span>` : 'Disponible '+fmt(left);
+        return `<div class="bud-cat"><div class="top"><span>${escTxt(c.icon)} ${escTxt(c.name)}</span><b>${fmt(use)}${r.cap?' / '+fmt(r.cap):''}</b></div>
+          ${budBar(r.bought,r.pend,r.cap)}<div class="li-sub">Comprado ${fmt(r.bought)} · Por comprar ${fmt(r.pend)} · ${st}</div></div>`;
+      }).join(''):'<div class="li-sub">Define topes en 🎯 Topes o crea una lista para ver aquí cada categoría.</div>'}
+      <button class="btn secondary sm" style="margin-top:12px;" onclick="budCatsForm()">⚙️ Categorías de compras</button>
+    </div>
+    <div class="li-sub">Este presupuesto cuenta lo que compras desde tus listas. Los gastos que escribes directamente en Ingresos/Gastos no se suman aquí.</div>`;
+}
+function budMoveMonth(n){ budMonth = budShiftMonth(budMonth,n); renderBud(); }
+function budShow(id){ budOpenList = id; renderBud(); window.scrollTo(0,0); }
+function budBack(){ const l = budList(budOpenList); if(l) budMonth = l.date.slice(0,7); budOpenList = null; renderBud(); window.scrollTo(0,0); }
+
+function budListHtml(l){
+  const done = l.items.filter(i=>i.done), pend = l.items.filter(i=>!i.done);
+  const vDone = budSum(done,budItemVal), vPend = budSum(pend,budItemEst), noPrice = pend.filter(i=>!i.price).length;
+  const groups = new Map();
+  if(budGroup==='cat') ensureBud().cats.forEach(c=>groups.set(c.icon+' '+c.name, l.items.filter(i=>budCat(i.cat).name===c.name)));
+  else {
+    Array.from(new Set(l.items.map(i=>i.store||''))).sort((a,b)=>(a===''?1:0)-(b===''?1:0)||a.localeCompare(b,'es')).forEach(s=>groups.set(s||'Sin tienda', l.items.filter(i=>(i.store||'')===s)));
+  }
+  const body = Array.from(groups).filter(g=>g[1].length).map(([name,items])=>`
+    <div class="card"><div class="shop-head"><h3>${escTxt(name)}</h3><b>${fmt(budSum(items,budItemVal))}</b></div>
+      ${items.slice().sort((a,b)=>(a.done?1:0)-(b.done?1:0)||a.name.localeCompare(b.name,'es')).map(i=>budRowHtml(l,i)).join('')}</div>`).join('');
+  return `
+    <button class="btn secondary sm" style="margin-bottom:12px;" onclick="budBack()">‹ Presupuesto</button>
+    <div class="card">
+      <div class="shop-head"><h3 style="font-size:17px;">${escTxt(l.name)}</h3><span class="pill ${l.closed?'income':'warn'}">${l.closed?'Finalizada':'Abierta'}</span></div>
+      <div class="li-sub">${l.date} · ${done.length} de ${l.items.length} comprados${noPrice&&!l.closed?` · ${noPrice} sin precio`:''}</div>
+      ${budBar(vDone,l.closed?0:vPend,l.cap||0)}
+      <div class="drow"><span>Comprado</span><b>${fmt(vDone)}</b></div>
+      ${l.closed?'':`<div class="drow"><span>Por comprar (estimado)</span><b>${fmt(vPend)}</b></div><div class="drow"><span>Total estimado</span><b>${fmt(vDone+vPend)}</b></div>`}
+      ${l.cap?`<div class="drow"><span>Tope de la lista</span><b class="${vDone+(l.closed?0:vPend)>l.cap?'bud-over':''}">${fmt(l.cap)}${vDone+(l.closed?0:vPend)>l.cap?' · ⚠️ pasa por '+fmt(vDone+(l.closed?0:vPend)-l.cap):''}</b></div>`:''}
+      ${l.closed?`<div class="li-sub" style="margin-top:8px;">${l.closed.txIds.length?'Registrada en Ingresos/Gastos.':'Finalizada sin crear gastos.'}</div>`:''}
+      <div class="bud-actions" style="margin:12px 0 0;">
+        <button class="btn secondary" onclick="budListForm('${l.id}')">✏️ Editar</button>
+        <button class="btn secondary" onclick="budShare('${l.id}')">⬆ Enviar</button>
+        <button class="btn secondary" onclick="budRepeat('${l.id}')">🔁 Repetir</button>
+      </div>
+    </div>
+    ${l.closed?`<button class="btn secondary block" style="margin-bottom:14px;" onclick="budReopen('${l.id}')">↩ Reabrir lista</button>`
+      :`<button class="btn block" style="margin-bottom:14px;" onclick="budPicker('${l.id}')">+ Agregar productos</button>`}
+    ${l.items.length?`<div class="tabs-inner"><button class="chip ${budGroup==='cat'?'active':''}" onclick="budSetGroup('cat')">Por categoría</button><button class="chip ${budGroup==='store'?'active':''}" onclick="budSetGroup('store')">Por tienda</button></div>`:'<div class="card"><div class="empty"><div class="big">📝</div>La lista está vacía.</div></div>'}
+    ${body}
+    ${!l.closed&&done.length?`<button class="btn block" onclick="budFinishForm('${l.id}')">✅ Finalizar compra (${fmt(vDone)})</button>`:''}`;
+}
+function budTrend(prev, price){
+  if(!prev || !price || prev===price) return '';
+  const p = Math.round((price-prev)/prev*100);
+  return ` · ${price>prev?'▲ subió':'▼ bajó'} ${Math.abs(p)} % (antes ${fmt(prev)})`;
+}
+function budRowHtml(l,i){
+  const p = budProd(i.pid);
+  const sub = [i.unit ? budQtyTxt(i.qty)+' × '+i.unit : budQtyTxt(i.qty)+' und.', i.price?fmt(i.price)+' c/u':'sin precio', budGroup==='cat'?i.store:i.cat, i.note].filter(Boolean).map(escTxt).join(' · ');
+  return `<div class="shop-row ${i.done?'done':''}">
+    <button class="shop-chk" role="checkbox" aria-checked="${!!i.done}" aria-label="Comprado: ${escAttr(i.name)}" ${l.closed?'disabled':''} onclick="budToggle('${l.id}','${i.id}')"><span>${i.done?'✓':''}</span></button>
+    <button class="shop-main" ${l.closed?'disabled':''} onclick="budItemForm('${l.id}','${i.id}')"><div class="li-body"><div class="li-title">${escTxt(i.name)}</div><div class="li-sub">${sub}${p&&!l.closed?budTrend(p.prev,i.price):''}</div></div><div class="li-amount">${budItemVal(i)?fmt(budItemVal(i)):'—'}</div></button>
+  </div>`;
+}
+function budSetGroup(g){ budGroup = g; renderBud(); }
+function budToggle(lid,iid){
+  const l = budList(lid), i = l.items.find(x=>x.id===iid);
+  if(i.done){ i.done = false; i.paid = null; }
+  else { i.done = true; i.paid = budItemEst(i)||null; }
+  saveState(); renderAll();
+  if(i.done && !i.price) budItemForm(lid,iid);
+}
+
+/* ---- Crear / editar lista ---- */
+function budListForm(id){
+  const l = id ? budList(id) : {name:'', date: budMonth===todayISO().slice(0,7) ? todayISO() : budMonth+'-01', cap:0};
+  openModal(`
+    <div class="modal-head"><h3>${id?'Editar lista':'Nueva lista de compras'}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="field"><label>Nombre</label><input id="blName" value="${escAttr(l.name)}" placeholder="Ej. Mercado de la semana"></div>
+    <div class="two-col">
+      <div class="field"><label>Fecha de compra</label><input id="blDate" type="date" value="${l.date}" ${l.closed?'disabled':''}></div>
+      <div class="field"><label>Tope de esta lista ($, opcional)</label><input id="blCap" inputmode="numeric" value="${l.cap||''}"></div>
+    </div>
+    <button class="btn block" onclick="budSaveList('${id||''}')">${id?'Guardar cambios':'Crear lista'}</button>
+    ${id?`<button class="btn danger block" style="margin-top:8px;" onclick="budDeleteList('${id}')">Eliminar lista</button>`:''}`);
+}
+function budSaveList(id){
+  const date = document.getElementById('blDate').value || todayISO();
+  const data = {name: document.getElementById('blName').value.trim() || 'Compras '+date, date, cap: budMoney(document.getElementById('blCap').value)};
+  let l = id && budList(id);
+  if(l) Object.assign(l,data); else { l = Object.assign({id:uid(), items:[], closed:null}, data); ensureBud().lists.push(l); }
+  saveState(); closeModal(); budOpenList = l.id; renderAll();
+  if(!id){ window.scrollTo(0,0); budPicker(l.id); }
+}
+function budDeleteList(id){
+  const l = budList(id);
+  if(!confirm('¿Eliminar la lista "'+l.name+'"?'+(l.closed&&l.closed.txIds.length?' Los gastos ya registrados en Ingresos/Gastos se conservan.':'')+' No se puede deshacer.')) return;
+  ensureBud().lists = ensureBud().lists.filter(x=>x.id!==id);
+  budOpenList = null; saveState(); closeModal(); renderAll();
+}
+function budNewItem(p){ return {id:uid(), pid:p.id, name:p.name, cat:p.cat, qty:p.qty||1, unit:p.unit||'', price:p.price||p.prev||0, store:p.store||'', note:p.note||'', done:false, paid:null}; }
+function budRepeat(id){
+  const l = budList(id);
+  const items = l.items.map(i=>{ const p = budProd(i.pid); return Object.assign({}, i, {id:uid(), done:false, paid:null, price:(p&&p.price)||i.price}); });
+  const n = {id:uid(), name:l.name, date:todayISO(), cap:l.cap||0, closed:null, items};
+  ensureBud().lists.push(n); saveState(); budOpenList = n.id; renderAll(); window.scrollTo(0,0);
+  toast('Lista nueva creada con los mismos productos');
+}
+async function budShare(id){
+  const l = budList(id), out = ['🛒 '+l.name+' ('+l.date+')'];
+  ensureBud().cats.forEach(c=>{
+    const it = l.items.filter(i=>budCat(i.cat).name===c.name && (l.closed||!i.done)); if(!it.length) return;
+    out.push('', c.icon+' '+c.name);
+    it.forEach(i=>out.push('- '+i.name+(i.qty!==1||i.unit?' ('+[budQtyTxt(i.qty),i.unit].filter(Boolean).join(' × ')+')':'')+(i.store?' · '+i.store:'')));
+  });
+  const text = out.join('\n');
+  try{ if(navigator.share){ await navigator.share({title:l.name, text}); return; } }
+  catch(e){ if(e && e.name==='AbortError') return; }
+  try{ await navigator.clipboard.writeText(text); toast('Lista copiada. Pégala en WhatsApp o Notas.'); }
+  catch(e){ openBackupTextModal(text); modalBox.querySelector('h3').textContent = 'Copiar lista'; }
+}
+
+/* ---- Agregar productos a la lista ---- */
+let budPick = {lid:'', q:'', cat:''};
+function budPicker(lid){
+  budPick = {lid, q:'', cat:''};
+  openModal(`
+    <div class="modal-head"><h3>Agregar productos</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="field"><input type="search" id="bpQ" placeholder="Buscar o escribir un producto…" aria-label="Buscar producto"></div>
+    <div class="field"><select id="bpCat" aria-label="Categoría"><option value="">Todas las categorías</option>${ensureBud().cats.map(c=>`<option value="${escAttr(c.name)}">${escTxt(c.icon+' '+c.name)}</option>`).join('')}</select></div>
+    <div id="bpList" style="min-height:200px;"></div>
+    <button class="btn block" style="margin-top:12px;position:sticky;bottom:0;" onclick="closeModal()">Listo</button>`);
+  document.getElementById('bpQ').addEventListener('input', e=>{ budPick.q = e.target.value; budPickRender(); });
+  document.getElementById('bpCat').addEventListener('change', e=>{ budPick.cat = e.target.value; budPickRender(); });
+  budPickRender();
+}
+function budFindProducts(q, cat){
+  const n = budNorm(q);
+  return ensureBud().products.filter(p=>(!cat||budCat(p.cat).name===cat) && (!n||budNorm(p.name).includes(n))).sort((a,b)=>a.name.localeCompare(b.name,'es'));
+}
+function budPickRender(){
+  const l = budList(budPick.lid), ps = budFindProducts(budPick.q, budPick.cat), q = budPick.q.trim();
+  const exact = ps.some(p=>budNorm(p.name)===budNorm(q));
+  document.getElementById('bpList').innerHTML =
+    (q&&!exact?`<button class="btn secondary block" style="margin-bottom:8px;" onclick="budPickCreate()">+ Crear «${escTxt(q)}»</button>`:'') +
+    (ps.map(p=>{ const on = l.items.some(i=>i.pid===p.id);
+      return `<div class="shop-row"><button class="shop-chk" role="checkbox" aria-checked="${on}" aria-label="${escAttr(p.name)}" onclick="budPickToggle('${p.id}')"><span>${on?'✓':''}</span></button>
+        <button class="shop-main" onclick="budPickToggle('${p.id}')"><div class="li-body"><div class="li-title">${escTxt(p.name)}</div><div class="li-sub">${escTxt([p.cat,p.unit,p.store].filter(Boolean).join(' · '))}</div></div><div class="li-amount">${p.price||p.prev?fmt(p.price||p.prev):'—'}</div></button></div>`; }).join('')
+     || (q?'':'<div class="empty">Aún no tienes productos. Escribe el nombre arriba para crear el primero, o usa ⇪ Importar en la pantalla de Presupuesto.</div>'));
+}
+function budPickToggle(pid){
+  const l = budList(budPick.lid), ex = l.items.find(i=>i.pid===pid);
+  if(ex){
+    if(ex.done && !confirm('Este producto ya está marcado como comprado. ¿Quitarlo de la lista?')) return;
+    l.items = l.items.filter(i=>i!==ex);
+  } else l.items.push(budNewItem(budProd(pid)));
+  saveState(); renderAll(); budPickRender();
+}
+function budPickCreate(){
+  const p = {id:uid(), name:budPick.q.trim(), cat:budPick.cat||'Otros', qty:1, unit:'', price:0, prev:0, store:'', note:'', url:''};
+  ensureBud().products.push(p);
+  const l = budList(budPick.lid), i = budNewItem(p);
+  l.items.push(i); saveState(); renderAll(); budItemForm(l.id, i.id, true);
+}
+
+/* ---- Editar un producto dentro de la lista ---- */
+const budCatOpts = sel => ensureBud().cats.map(c=>`<option value="${escAttr(c.name)}" ${c.name===budCat(sel).name?'selected':''}>${escTxt(c.icon+' '+c.name)}</option>`).join('');
+const budStores = () => Array.from(new Set(ensureBud().products.map(p=>p.store).concat(...ensureBud().lists.map(l=>l.items.map(i=>i.store))).filter(Boolean))).sort();
+function budItemForm(lid,iid,back){
+  const l = budList(lid), i = l.items.find(x=>x.id===iid);
+  openModal(`
+    <div class="modal-head"><h3>${escTxt(i.name)}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    ${i.done?`<div class="field"><label>Valor pagado en total ($)</label><input id="biPaid" inputmode="numeric" value="${i.paid||''}" placeholder="Lo que pagaste por este producto"></div>`:''}
+    <div class="two-col" style="grid-template-columns:1fr 1fr;">
+      <div class="field"><label>Cantidad</label><input id="biQty" inputmode="decimal" value="${budQtyTxt(i.qty)}"></div>
+      <div class="field"><label>Unidad</label><input id="biUnit" value="${escAttr(i.unit)}" placeholder="lb, paquete…"></div>
+    </div>
+    <div class="field"><label>Precio estimado por unidad ($)</label><input id="biPrice" inputmode="numeric" value="${i.price||''}"></div>
+    <div class="li-sub" id="biCalc" style="margin:-4px 0 12px;"></div>
+    <div class="field"><label>Categoría</label><select id="biCat">${budCatOpts(i.cat)}</select></div>
+    <div class="field"><label>Dónde lo compro</label><input id="biStore" list="biStores" value="${escAttr(i.store)}" placeholder="Ej. D1, plaza"><datalist id="biStores">${budStores().map(s=>`<option value="${escAttr(s)}">`).join('')}</datalist></div>
+    <div class="field"><label>Descripción o nota</label><input id="biNote" value="${escAttr(i.note)}" placeholder="Marca, tamaño, referencia"></div>
+    <button class="btn block" onclick="budSaveItem('${lid}','${iid}',${!!back})">Guardar</button>
+    <button class="btn danger block" style="margin-top:8px;" onclick="budRemoveItem('${lid}','${iid}')">Quitar de la lista</button>`);
+  const calc = ()=>{ const q = budQtyNum(document.getElementById('biQty').value), p = budMoney(document.getElementById('biPrice').value);
+    document.getElementById('biCalc').textContent = p ? budQtyTxt(q)+' × '+fmt(p)+' = '+fmt(q*p) : 'Sin precio: contará como $0 en el estimado.'; };
+  ['biQty','biPrice'].forEach(x=>document.getElementById(x).addEventListener('input',calc)); calc();
+  if(i.done && !i.price) document.getElementById('biPaid').focus();
+}
+function budSaveItem(lid,iid,back){
+  const g = x => document.getElementById(x), i = budList(lid).items.find(x=>x.id===iid);
+  const oldEst = budItemEst(i);
+  Object.assign(i, {qty:budQtyNum(g('biQty').value), unit:g('biUnit').value.trim(), price:budMoney(g('biPrice').value), cat:g('biCat').value, store:g('biStore').value.trim(), note:g('biNote').value.trim()});
+  if(i.done){
+    const paid = budMoney(g('biPaid').value);
+    // si no tocó el valor pagado y cambió cantidad o precio, el pagado sigue al nuevo cálculo
+    i.paid = (paid===oldEst || !paid) ? (budItemEst(i)||null) : paid;
+    if(!i.price && i.paid) i.price = Math.round(i.paid/i.qty);
+  }
+  const p = budProd(i.pid);
+  if(p){ p.cat = i.cat; p.store = i.store; p.note = i.note; p.unit = i.unit; if(!p.price) p.price = i.price; }
+  saveState(); renderAll();
+  if(back) budPicker(lid); else closeModal();
+}
+function budRemoveItem(lid,iid){ const l = budList(lid); l.items = l.items.filter(x=>x.id!==iid); saveState(); closeModal(); renderAll(); }
+
+/* ---- Finalizar compra → gastos ---- */
+function budFinTarget(catName){
+  const c = budCat(catName), names = catNames('expense');
+  const fin = names.includes(c.fin) ? c.fin : (names.includes('Otros') ? 'Otros' : names[0]||'Otros');
+  return {category:fin, subcategory: fin===c.fin && subsFor('expense',fin).some(s=>s.name===c.sub) ? c.sub : ''};
+}
+function budExpenseGroups(l){
+  const m = {};
+  l.items.filter(i=>i.done).forEach(i=>{
+    const t = budFinTarget(i.cat), k = t.category+'›'+t.subcategory;
+    (m[k] = m[k] || Object.assign({amount:0,n:0},t)); m[k].amount += budItemVal(i); m[k].n++;
+  });
+  return Object.values(m).filter(g=>g.amount>0);
+}
+function budFinishForm(id){
+  const l = budList(id), done = l.items.filter(i=>i.done), pend = l.items.length-done.length, zero = done.filter(i=>!budItemVal(i)).length;
+  openModal(`
+    <div class="modal-head"><h3>Finalizar compra</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    ${zero?`<div class="alert"><span class="ic">⚠️</span><div>${zero} producto(s) comprado(s) sin valor: contarán como $0.</div></div>`:''}
+    ${budExpenseGroups(l).map(g=>`<div class="drow"><span>${escTxt(g.category+(g.subcategory?' › '+g.subcategory:''))} (${g.n})</span><b>${fmt(g.amount)}</b></div>`).join('')}
+    <div class="drow"><span>Total comprado</span><b>${fmt(budSum(done,budItemVal))}</b></div>
+    <div class="field" style="margin-top:12px;"><label>Fecha de la compra</label><input id="bfDate" type="date" value="${todayISO()}"></div>
+    <div class="field"><label>¿Cómo se registra el gasto?</label><select id="bfMode"><option value="tx">Crear los gastos en Ingresos/Gastos</option><option value="none">No crear: ya lo registré con la factura</option></select></div>
+    ${pend?`<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:14px;"><input type="checkbox" id="bfMove" checked> Pasar ${pend} producto(s) sin comprar a una lista nueva</label>`:''}
+    <button class="btn block" onclick="budFinish('${id}')">✅ Finalizar</button>`);
+}
+function budFinish(id){
+  const l = budList(id), date = document.getElementById('bfDate').value || todayISO();
+  const mode = document.getElementById('bfMode').value, mv = document.getElementById('bfMove');
+  const txIds = [], prices = [];
+  if(mode==='tx') budExpenseGroups(l).forEach(g=>{
+    const tid = uid(); txIds.push(tid);
+    state.transactions.push({id:tid, type:'expense', category:g.category, subcategory:g.subcategory, subcategory2:'', amount:g.amount, date, note:'Lista '+l.name.replace(/[<>"'&]/g,'')+' ('+g.n+' prod.)'});
+  });
+  // el precio pagado pasa a ser el actual y el que había pasa a ser el anterior
+  l.items.filter(i=>i.done && budItemVal(i)).forEach(i=>{
+    const p = budProd(i.pid), now = Math.round(budItemVal(i)/i.qty);
+    if(p && p.price!==now){ prices.push({pid:p.id, price:p.price, prev:p.prev, now}); if(p.price) p.prev = p.price; p.price = now; }
+  });
+  l.date = date;
+  let movedTo = '';
+  const pend = l.items.filter(i=>!i.done);
+  if(pend.length && mv && mv.checked){
+    const n = {id:uid(), name:'Pendientes de '+l.name.replace(/^(Pendientes de )+/,''), date, cap:0, closed:null, items:pend};
+    ensureBud().lists.push(n); l.items = l.items.filter(i=>i.done); movedTo = n.id;
+  }
+  l.closed = {txIds, prices, movedTo};
+  saveState(); closeModal(); renderAll(); window.scrollTo(0,0);
+  toast(txIds.length ? 'Compra finalizada y registrada en gastos' : 'Compra finalizada');
+}
+function budReopen(id){
+  const l = budList(id), n = l.closed.txIds.length;
+  if(!confirm('¿Reabrir la lista?'+(n?' Se quitarán de Ingresos/Gastos los '+n+' gasto(s) que creó.':''))) return;
+  state.transactions = state.transactions.filter(t=>!l.closed.txIds.includes(t.id));
+  l.closed.prices.forEach(x=>{ const p = budProd(x.pid); if(p && p.price===x.now){ p.price = x.price; p.prev = x.prev; } });
+  l.closed = null; saveState(); renderAll();
+}
+
+/* ---- Topes ---- */
+function budCapsForm(){
+  const c = budCapsFor(budMonth);
+  openModal(`
+    <div class="modal-head"><h3>Topes desde ${budLongMonth(budMonth)}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <p class="li-sub" style="margin-top:0;">Rigen desde este mes en adelante, hasta que los cambies. Deja vacío lo que no quieras limitar.</p>
+    <div class="field"><label>Tope total del mes ($)</label><input id="bcTotal" inputmode="numeric" value="${c.total||''}" placeholder="Vacío = suma de las categorías"></div>
+    <div class="section-label">Por categoría</div>
+    ${ensureBud().cats.map((k,n)=>`<div class="drow" style="align-items:center;"><span style="color:var(--text);">${escTxt(k.icon+' '+k.name)}</span><div class="field" style="margin:0;width:140px;"><input class="bcCat" data-n="${n}" inputmode="numeric" aria-label="Tope de ${escAttr(k.name)}" value="${c.cats[k.name]||''}" placeholder="$"></div></div>`).join('')}
+    <div class="li-sub" id="bcSum" style="margin:10px 0;"></div>
+    <button class="btn block" onclick="budSaveCaps()">Guardar topes</button>`);
+  const upd = ()=>{ const s = budSum(Array.from(document.querySelectorAll('.bcCat')),e=>budMoney(e.value)), t = budMoney(document.getElementById('bcTotal').value);
+    document.getElementById('bcSum').textContent = 'Suma de categorías: '+fmt(s)+(t&&s>t?' · ⚠️ supera el tope total por '+fmt(s-t):''); };
+  modalBox.querySelectorAll('input').forEach(e=>e.addEventListener('input',upd)); upd();
+}
+function budSaveCaps(){
+  const cats = {}, b = ensureBud();
+  document.querySelectorAll('.bcCat').forEach(e=>{ const v = budMoney(e.value); if(v) cats[b.cats[e.dataset.n].name] = v; });
+  b.caps[budMonth] = {total: budMoney(document.getElementById('bcTotal').value), cats};
+  saveState(); closeModal(); renderAll(); toast('Topes guardados');
+}
+
+/* ---- Categorías de compras ---- */
+function budCatsForm(){
+  openModal(`
+    <div class="modal-head"><h3>Categorías de compras</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <p class="li-sub" style="margin-top:0;">Toca una para cambiarle el nombre o elegir en qué categoría de gastos se registra.</p>
+    ${ensureBud().cats.map((c,n)=>{ const t = budFinTarget(c.name); return `<div class="list-item" style="cursor:pointer;" onclick="budCatForm(${n})"><div class="li-ic invest">${escTxt(c.icon)}</div><div class="li-body"><div class="li-title">${escTxt(c.name)}</div><div class="li-sub">Gasto: ${escTxt(t.category+(t.subcategory?' › '+t.subcategory:''))}</div></div><span>✎</span></div>`; }).join('')}
+    <button class="btn block" style="margin-top:12px;" onclick="budCatForm(-1)">+ Nueva categoría</button>`);
+}
+function budCatForm(n){
+  const c = n<0 ? {name:'',icon:'🛍️',fin:'Otros',sub:''} : ensureBud().cats[n], t = n<0 ? {category:'Otros',subcategory:''} : budFinTarget(c.name);
+  openModal(`
+    <div class="modal-head"><h3>${n<0?'Nueva categoría':'Editar categoría'}</h3><button class="modal-close" onclick="budCatsForm()">✕</button></div>
+    <div class="two-col" style="grid-template-columns:1fr 80px;"><div class="field"><label>Nombre</label><input id="bkName" value="${escAttr(c.name)}" ${c.name==='Otros'?'disabled':''}></div><div class="field"><label>Ícono</label><input id="bkIcon" value="${escAttr(c.icon)}"></div></div>
+    <div class="field"><label>Se registra en el gasto</label><select id="bkFin">${catNames('expense').map(x=>`<option ${x===t.category?'selected':''}>${escTxt(x)}</option>`).join('')}</select></div>
+    <div class="field"><label>Subcategoría</label><select id="bkSub">${subSelectHtml('expense',t.category,t.subcategory)}</select></div>
+    <button class="btn block" onclick="budSaveCat(${n})">Guardar</button>
+    ${n>=0&&c.name!=='Otros'?`<button class="btn danger block" style="margin-top:8px;" onclick="budDeleteCat(${n})">Eliminar categoría</button>`:''}`);
+  document.getElementById('bkFin').addEventListener('change', e=>{ document.getElementById('bkSub').innerHTML = subSelectHtml('expense', e.target.value, ''); });
+}
+function budRenameEverywhere(from,to){
+  const b = ensureBud();
+  b.products.forEach(p=>{ if(p.cat===from) p.cat = to; });
+  b.lists.forEach(l=>l.items.forEach(i=>{ if(i.cat===from) i.cat = to; }));
+  Object.values(b.caps).forEach(c=>{ if(c.cats && c.cats[from]){ c.cats[to] = (c.cats[to]||0)+c.cats[from]; delete c.cats[from]; } });
+}
+function budSaveCat(n){
+  const b = ensureBud(), g = x=>document.getElementById(x).value.trim(), name = g('bkName');
+  if(!name){ alert('Escribe el nombre de la categoría.'); return; }
+  if(b.cats.some((c,k)=>k!==n && budNorm(c.name)===budNorm(name))){ alert('Ya existe una categoría con ese nombre.'); return; }
+  const data = {name, icon:g('bkIcon')||'🏷️', fin:g('bkFin'), sub:g('bkSub')};
+  if(n<0) b.cats.splice(b.cats.length-1,0,data);
+  else { const old = b.cats[n].name; b.cats[n] = data; if(old!==name) budRenameEverywhere(old,name); }
+  saveState(); renderAll(); budCatsForm();
+}
+function budDeleteCat(n){
+  const b = ensureBud(), name = b.cats[n].name;
+  if(!confirm('¿Eliminar "'+name+'"? Sus productos y su tope pasan a "Otros".')) return;
+  b.cats.splice(n,1); budRenameEverywhere(name,'Otros');
+  saveState(); renderAll(); budCatsForm();
+}
+
+/* ---- Productos (catálogo) ---- */
+function budProducts(){
+  openModal(`
+    <div class="modal-head"><h3>Mis productos (${ensureBud().products.length})</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="field"><input type="search" id="bqQ" placeholder="Buscar producto…" aria-label="Buscar producto"></div>
+    <button class="btn secondary block" onclick="budProdForm('')">+ Nuevo producto</button><div id="bqList" style="min-height:200px;"></div>`);
+  const r = q => { document.getElementById('bqList').innerHTML = budFindProducts(q,'').map(p=>`<div class="shop-row"><button class="shop-main" onclick="budProdForm('${p.id}')"><div class="li-body"><div class="li-title">${escTxt(p.name)}</div><div class="li-sub">${escTxt([p.cat,p.store].filter(Boolean).join(' · '))}${budTrend(p.prev,p.price)}</div></div><div class="li-amount">${p.price?fmt(p.price):'—'}</div></button></div>`).join('') || '<div class="empty">No hay productos.</div>'; };
+  document.getElementById('bqQ').addEventListener('input', e=>r(e.target.value)); r('');
+}
+function budProdForm(id){
+  const p = id ? budProd(id) : {name:'',cat:'Mercado',unit:'',price:0,prev:0,store:'',note:'',url:''};
+  const link = /^https?:\/\//i.test(p.url||'');
+  openModal(`
+    <div class="modal-head"><h3>${id?'Editar producto':'Nuevo producto'}</h3><button class="modal-close" onclick="budProducts()">✕</button></div>
+    <div class="field"><label>Producto</label><input id="bdName" value="${escAttr(p.name)}"></div>
+    <div class="field"><label>Categoría</label><select id="bdCat">${budCatOpts(p.cat)}</select></div>
+    <div class="two-col" style="grid-template-columns:1fr 1fr;"><div class="field"><label>Valor actual ($)</label><input id="bdPrice" inputmode="numeric" value="${p.price||''}"></div><div class="field"><label>Valor anterior ($)</label><input id="bdPrev" inputmode="numeric" value="${p.prev||''}"></div></div>
+    <div class="field"><label>Unidad o presentación</label><input id="bdUnit" value="${escAttr(p.unit)}" placeholder="lb, paquete, 2000 grs"></div>
+    <div class="field"><label>Dónde lo compro</label><input id="bdStore" value="${escAttr(p.store)}"></div>
+    <div class="field"><label>Descripción</label><input id="bdNote" value="${escAttr(p.note)}" placeholder="Marca, tamaño, referencia"></div>
+    <div class="field"><label>Enlace (opcional)</label><input id="bdUrl" inputmode="url" value="${escAttr(p.url)}">${link?`<a href="${escAttr(p.url)}" target="_blank" rel="noopener" style="color:var(--accent);font-size:13px;">Abrir enlace</a>`:''}</div>
+    <button class="btn block" onclick="budSaveProd('${id}')">Guardar</button>
+    ${id?`<button class="btn danger block" style="margin-top:8px;" onclick="budDeleteProd('${id}')">Eliminar producto</button>`:''}`);
+}
+function budSaveProd(id){
+  const g = x=>document.getElementById(x).value.trim(), name = g('bdName');
+  if(!name){ alert('Escribe el nombre del producto.'); return; }
+  const price = budMoney(g('bdPrice'));
+  const data = {name, cat:g('bdCat'), price, prev:budMoney(g('bdPrev')), unit:g('bdUnit'), store:g('bdStore'), note:g('bdNote'), url:g('bdUrl')};
+  const p = id && budProd(id);
+  if(p) Object.assign(p,data); else ensureBud().products.push(Object.assign({id:uid(),qty:1},data));
+  saveState(); renderAll(); budProducts();
+}
+function budDeleteProd(id){
+  if(!confirm('¿Eliminar este producto del catálogo? Las listas donde ya está no cambian.')) return;
+  ensureBud().products = ensureBud().products.filter(p=>p.id!==id); saveState(); renderAll(); budProducts();
+}
+
+/* ---- Importar tabla de Notion (CSV) ---- */
+function budImportForm(){
+  openModal(`
+    <div class="modal-head"><h3>Importar productos</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <p class="li-sub" style="margin-top:0;">Acepta el CSV que exporta Notion de tu tabla Shopping Tracker. Los productos que ya existan se actualizan, no se duplican. Los que estén «Pendiente» y sin «Comprado» quedan en una lista nueva.</p>
+    <button class="btn block" onclick="document.getElementById('budFileInput').click()">📄 Elegir archivo CSV</button>
+    <div class="section-label">o pega el texto</div>
+    <div class="field"><textarea id="bmText" rows="6" placeholder="Producto,Categoria,cantidad,…"></textarea></div>
+    <button class="btn secondary block" onclick="budImport(document.getElementById('bmText').value)">Importar texto pegado</button>`);
+}
+function budCsvRows(text){
+  text = String(text).replace(/^\uFEFF/,'');
+  const first = text.split(/\r?\n/)[0], sep = [',',';','\t'].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
+  const rows = []; let row = [], cur = '', q = false;
+  for(let k=0;k<text.length;k++){
+    const ch = text[k];
+    if(q){ if(ch==='"'){ if(text[k+1]==='"'){ cur+='"'; k++; } else q = false; } else cur += ch; }
+    else if(ch==='"') q = true;
+    else if(ch===sep){ row.push(cur); cur=''; }
+    else if(ch==='\n'){ row.push(cur); rows.push(row); row=[]; cur=''; }
+    else if(ch!=='\r') cur += ch;
+  }
+  if(cur!=='' || row.length){ row.push(cur); rows.push(row); }
+  return rows.filter(r=>r.some(c=>c.trim()));
+}
+function budImport(text){
+  const rows = budCsvRows(text||''), head = (rows.shift()||[]).map(budNorm), b = ensureBud();
+  if(!head.includes('producto')){ alert('No encontré la columna «Producto» en la primera línea. Verifica que sea el CSV de la tabla de compras.'); return; }
+  const col = (r,n) => { const k = head.indexOf(n); return k<0 ? '' : String(r[k]||'').trim(); };
+  const yes = v => /^(yes|si|true|1|x|__yes__)$/.test(budNorm(v));
+  let nuevos = 0, act = 0; const pend = [];
+  rows.forEach(r=>{
+    const name = col(r,'producto').replace(/<br\s*\/?>/gi,' ').replace(/\s+/g,' ').trim(); if(!name) return;
+    const cn = col(r,'categoria') || 'Otros';
+    let c = b.cats.find(x=>budNorm(x.name)===budNorm(cn));
+    if(!c){ c = {name:cn, icon:'🏷️', fin:'Otros', sub:''}; b.cats.splice(b.cats.length-1,0,c); }
+    const q = budParseQty(col(r,'cantidad'));
+    let p = b.products.find(x=>budNorm(x.name)===budNorm(name) && x.cat===c.name);
+    if(!p){ p = {id:uid(), name, cat:c.name, qty:1, unit:'', price:0, prev:0, store:'', note:'', url:''}; b.products.push(p); nuevos++; } else act++;
+    // solo reemplaza con lo que venga lleno, para no borrar precios ya guardados en la app
+    const price = budMoney(col(r,'valor actual')), prev = budMoney(col(r,'valor anterior'));
+    if(col(r,'cantidad')) Object.assign(p,q);
+    if(price) p.price = price; if(prev) p.prev = prev;
+    ['donde lo compro','store','descripcion','note','url','url'].forEach((x,k,a)=>{ if(k%2===0 && col(r,x)) p[a[k+1]] = col(r,x); });
+    if(yes(col(r,'pendiente')) && !yes(col(r,'comprado'))) pend.push(p);
+  });
+  const enAbiertas = new Set([].concat(...b.lists.filter(l=>!l.closed).map(l=>l.items.map(i=>i.pid))));
+  const nuevosPend = pend.filter(p=>!enAbiertas.has(p.id));
+  if(nuevosPend.length){
+    const l = {id:uid(), name:'Pendientes de Notion', date:todayISO(), cap:0, closed:null, items:nuevosPend.map(budNewItem)};
+    b.lists.push(l); budOpenList = l.id;
+  }
+  saveState(); closeModal(); renderAll(); window.scrollTo(0,0);
+  alert(nuevos+' producto(s) nuevos y '+act+' actualizados.'+(nuevosPend.length?' La lista «Pendientes de Notion» quedó con '+nuevosPend.length+' producto(s).':''));
+}
+document.getElementById('budFileInput').addEventListener('change', e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader(); r.onload = ()=>budImport(r.result); r.readAsText(f); e.target.value = '';
+});
+
 function safe(fn, label){
   try{ fn(); }
   catch(err){ console.error('Error renderizando '+label+':', err); }
@@ -1403,7 +2771,7 @@ function renderAll(){
   safe(renderTx, 'movimientos');
   safe(renderInvestments, 'inversiones');
   safe(renderGoals, 'metas');
-  safe(renderPrintSummary, 'resumen imprimible');
+  safe(renderAcc,'contabilidad'); safe(renderBud,'presupuesto'); safe(renderPrintSummary, 'resumen imprimible');
 }
 renderAll();
 </script>
