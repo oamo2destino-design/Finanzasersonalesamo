@@ -2485,6 +2485,8 @@ function budPicker(lid){
     <div class="modal-head"><h3>Agregar productos</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
     <div class="field"><input type="search" id="bpQ" placeholder="Buscar o escribir un producto…" aria-label="Buscar producto"></div>
     <div class="field"><select id="bpCat" aria-label="Categoría"><option value="">Todas las categorías</option>${ensureBud().cats.map(c=>`<option value="${escAttr(c.name)}">${escTxt(c.icon+' '+c.name)}</option>`).join('')}</select></div>
+    <div class="li-sub" id="bpInfo" style="margin-bottom:6px;"></div>
+    <button class="btn secondary block" id="bpAll" style="margin-bottom:6px;" onclick="budPickAll()"></button>
     <div id="bpList" style="min-height:200px;"></div>
     <button class="btn block" style="margin-top:12px;position:sticky;bottom:0;" onclick="closeModal()">Listo</button>`);
   document.getElementById('bpQ').addEventListener('input', e=>{ budPick.q = e.target.value; budPickRender(); });
@@ -2498,6 +2500,10 @@ function budFindProducts(q, cat){
 function budPickRender(){
   const l = budList(budPick.lid), ps = budFindProducts(budPick.q, budPick.cat), q = budPick.q.trim();
   const exact = ps.some(p=>budNorm(p.name)===budNorm(q));
+  const faltan = ps.filter(p=>!l.items.some(i=>i.pid===p.id)).length, all = document.getElementById('bpAll');
+  document.getElementById('bpInfo').textContent = 'Lista «'+l.name+'»: '+l.items.length+' producto(s). Toca los que necesites.';
+  all.style.display = faltan>1 ? '' : 'none';
+  all.textContent = '✓ Agregar los '+faltan+(budPick.q.trim()||budPick.cat ? ' que se ven' : ' que faltan');
   document.getElementById('bpList').innerHTML =
     (q&&!exact?`<button class="btn secondary block" style="margin-bottom:8px;" onclick="budPickCreate()">+ Crear «${escTxt(q)}»</button>`:'') +
     (ps.map(p=>{ const on = l.items.some(i=>i.pid===p.id);
@@ -2511,6 +2517,12 @@ function budPickToggle(pid){
     if(ex.done && !confirm('Este producto ya está marcado como comprado. ¿Quitarlo de la lista?')) return;
     l.items = l.items.filter(i=>i!==ex);
   } else l.items.push(budNewItem(budProd(pid)));
+  saveState(); renderAll(); budPickRender();
+}
+function budPickAll(){
+  const l = budList(budPick.lid), add = budFindProducts(budPick.q, budPick.cat).filter(p=>!l.items.some(i=>i.pid===p.id));
+  if(add.length>15 && !confirm('¿Agregar '+add.length+' productos a la lista?')) return;
+  add.forEach(p=>l.items.push(budNewItem(p)));
   saveState(); renderAll(); budPickRender();
 }
 function budPickCreate(){
@@ -2824,7 +2836,8 @@ function renderMer(){
       <div class="section-label" style="margin-top:4px;">Listas que vas a comprar</div>
       ${open.map(l=>`<label class="mer-pick"><input type="checkbox" ${merIsSel(l)?'checked':''} onchange="merToggle('${l.id}',this.checked)"><span>${escTxt(l.name)}<br><span class="li-sub">${merDateTxt(l.date)} · ${l.items.filter(i=>!i.done).length} por comprar</span></span></label>`).join('') || '<div class="li-sub">No tienes listas abiertas.</div>'}
       ${other.length?`<button class="btn secondary block" style="margin-top:10px;" onclick="merReschedule()">📅 Pasar ${other.length===1?'esta lista':'estas '+other.length+' listas'} al ${merDateTxt(merDate).replace(/ de \d+$/,'')}</button>`:''}
-      <button class="btn secondary block" style="margin-top:10px;" onclick="budListForm('','${merDate}')">+ Nueva lista para esta fecha</button>
+      <button class="btn block" style="margin-top:12px;" onclick="merAdd()">+ Agregar productos (tienes ${ensureBud().products.length} guardados)</button>
+      <button class="btn secondary block" style="margin-top:8px;" onclick="budListForm('','${merDate}')">+ Nueva lista para esta fecha</button>
     </div>
     ${rows.length?`
     <div class="no-print">
@@ -2845,6 +2858,13 @@ function renderMer(){
     </div>`
     :`<div class="card"><div class="empty"><div class="big">🗓️</div>${sel.length?'No queda nada por comprar en estas listas.':'No hay listas para esta fecha. Marca una de arriba o crea una nueva.'}</div></div>`}`;
   document.getElementById('merDateIn').addEventListener('change', e=>{ if(e.target.value){ merDate = e.target.value; merSel = {}; renderMer(); } });
+}
+/* Agrega a la lista marcada; si no hay ninguna, crea una para la fecha elegida */
+function merAdd(){
+  const sel = merLists();
+  let l = sel.find(x=>x.date===merDate) || sel[0];
+  if(!l){ l = {id:uid(), name:'Mercado '+merDateTxt(merDate).replace(/ de \d+$/,''), date:merDate, cap:0, closed:null, items:[]}; ensureBud().lists.push(l); saveState(); renderAll(); }
+  budPicker(l.id);
 }
 function merToggle(id,on){ merSel[id] = on; renderMer(); }
 function merSetOrder(o){ merOrder = o; renderMer(); }
