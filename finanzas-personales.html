@@ -277,6 +277,25 @@ table.sched tr.next td{background:var(--accent-soft);}
 .shop-head b{font-family:var(--font-mono);font-size:13px;}
 .bud-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
 .bud-actions .btn{padding:11px 4px;justify-content:center;font-size:12.5px;}
+
+/* ---- Para mercar ---- */
+#view-mercar{padding-bottom:70px;}
+.mer-pick{display:flex;align-items:center;gap:10px;min-height:44px;font-size:13.5px;border-bottom:1px solid var(--border-soft);cursor:pointer;}
+.mer-pick:last-of-type{border-bottom:none;}
+.mer-pick input{width:22px;height:22px;accent-color:var(--accent);flex:0 0 auto;}
+.mer-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-soft);cursor:pointer;}
+.mer-row .bx{width:18px;height:18px;border:1.5px solid var(--text-dim);border-radius:4px;flex:0 0 auto;}
+.mer-g{font-size:14px;font-weight:700;color:var(--accent);margin:16px 0 2px;}
+@media print{
+  body.print-mercar .view{display:none !important;}
+  body.print-mercar #view-mercar{display:block !important;padding:0;}
+  body.print-mercar .no-print, body.print-mercar .footer-note{display:none !important;}
+  body.print-mercar main{padding:0;}
+  body.print-mercar .card{border:none;box-shadow:none;padding:0;background:#fff;}
+  body.print-mercar #merSheet, body.print-mercar #merSheet *{color:#000 !important;}
+  body.print-mercar .mer-row{break-inside:avoid;border-color:#ccc;}
+  body.print-mercar .mer-g{break-after:avoid;}
+}
 </style>
 </head>
 <body>
@@ -296,6 +315,7 @@ table.sched tr.next td{background:var(--accent-soft);}
     <button class="tab-btn" data-view="creditos">🏦 Créditos</button>
     <button class="tab-btn" data-view="movimientos">💸 Ingresos/Gastos</button>
     <button class="tab-btn" data-view="presupuesto">🛒 Presupuesto</button>
+    <button class="tab-btn" data-view="mercar">🗓️ Para mercar</button>
     <button class="tab-btn" data-view="contabilidad">🧾 Contabilidad</button>
     <button class="tab-btn" data-view="inversiones">📈 Inversiones</button>
     <button class="tab-btn" data-view="proyecciones">🔮 Proyecciones</button>
@@ -367,6 +387,9 @@ table.sched tr.next td{background:var(--accent-soft);}
       <div id="budRoot"></div>
       <input type="file" id="budFileInput" accept=".csv,.txt,text/csv,text/plain,text/comma-separated-values" style="display:none;">
     </section>
+
+    <!-- PARA MERCAR -->
+    <section class="view" id="view-mercar"><div id="merRoot"></div></section>
 
     <!-- CONTABILIDAD -->
     <section class="view" id="view-contabilidad">
@@ -624,6 +647,7 @@ document.getElementById('fabAdd').addEventListener('click', ()=>{
   else if(activeView==='view-proyecciones') openGoalModal();
   else if(activeView==='view-contabilidad') openAccModal();
   else if(activeView==='view-presupuesto'){ const l = budOpenList && budList(budOpenList); if(l && !l.closed) budPicker(l.id); else budListForm(); }
+  else if(activeView==='view-mercar') budListForm('', merDate);
   else openTxModal();
 });
 
@@ -2405,8 +2429,8 @@ function budToggle(lid,iid){
 }
 
 /* ---- Crear / editar lista ---- */
-function budListForm(id){
-  const l = id ? budList(id) : {name:'', date: budMonth===todayISO().slice(0,7) ? todayISO() : budMonth+'-01', cap:0};
+function budListForm(id, forDate){
+  const l = id ? budList(id) : {name:'', date: forDate || (budMonth===todayISO().slice(0,7) ? todayISO() : budMonth+'-01'), cap:0};
   openModal(`
     <div class="modal-head"><h3>${id?'Editar lista':'Nueva lista de compras'}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
     <div class="field"><label>Nombre</label><input id="blName" value="${escAttr(l.name)}" placeholder="Ej. Mercado de la semana"></div>
@@ -2756,6 +2780,189 @@ document.getElementById('budFileInput').addEventListener('change', e=>{
   const r = new FileReader(); r.onload = ()=>budImport(r.result); r.readAsText(f); e.target.value = '';
 });
 
+/* ======================= PARA MERCAR (lista de una fecha: imprimir o guardar) ======================= */
+let merDate = '', merSel = {}, merOrder = 'store', merPrices = true;
+const MER_DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+function merDateTxt(d){
+  const x = new Date(d+'T12:00:00');
+  return MER_DIAS[x.getDay()]+' '+x.getDate()+' de '+BUD_MESES[x.getMonth()]+' de '+x.getFullYear();
+}
+const merOpen = () => ensureBud().lists.filter(l=>!l.closed).sort((a,b)=>a.date.localeCompare(b.date));
+const merIsSel = l => l.id in merSel ? merSel[l.id] : l.date===merDate;
+function merLists(){ return merOpen().filter(merIsSel); }
+/* Une el mismo producto si está en varias listas (misma unidad y tienda) y ordena el recorrido */
+function merGroups(){
+  const cats = ensureBud().cats, m = new Map();
+  merLists().forEach(l=>l.items.filter(i=>!i.done).forEach(i=>{
+    const cat = budCat(i.cat), k = [i.pid,budNorm(i.unit),budNorm(i.store)].join('|');
+    const r = m.get(k);
+    if(r){ r.qty += i.qty; r.est += budItemEst(i); if(i.note && !r.note) r.note = i.note; }
+    else m.set(k,{lid:l.id, iid:i.id, name:i.name, unit:i.unit, qty:i.qty, est:budItemEst(i), note:i.note, store:i.store||'', cat:cat.name, icon:cat.icon, ord:cats.indexOf(cat)});
+  }));
+  const rows = Array.from(m.values()).sort((a,b)=>a.ord-b.ord||a.name.localeCompare(b.name,'es'));
+  const g = new Map();
+  rows.forEach(r=>{
+    const k = merOrder==='store' ? budNorm(r.store) : r.cat;
+    if(!g.has(k)) g.set(k,{key:k, title: merOrder==='store' ? (r.store||'Sin tienda asignada') : r.cat, icon: merOrder==='store' ? (r.store?'🏪':'❔') : r.icon, rows:[]});
+    g.get(k).rows.push(r);
+  });
+  const out = Array.from(g.values());
+  if(merOrder==='store') out.sort((a,b)=>(a.key===''?1:0)-(b.key===''?1:0)||a.title.localeCompare(b.title,'es'));
+  return out;
+}
+const merQty = r => r.unit ? budQtyTxt(r.qty)+' × '+r.unit : budQtyTxt(r.qty);
+const merSub = r => [merOrder==='store'?r.cat:r.store, r.note].filter(Boolean).join(' · ');
+function renderMer(){
+  const root = document.getElementById('merRoot'); if(!root) return;
+  if(!merDate){ const n = merOpen().find(l=>l.date>=todayISO()); merDate = n ? n.date : todayISO(); }
+  const open = merOpen(), sel = merLists(), gs = merGroups(), rows = [].concat(...gs.map(g=>g.rows));
+  const total = budSum(rows,r=>r.est), noPrice = rows.filter(r=>!r.est).length, noStore = rows.filter(r=>!r.store).length;
+  const other = sel.filter(l=>l.date!==merDate);
+  root.innerHTML = `
+    <div class="card no-print">
+      <div class="field"><label for="merDateIn">¿Qué día vas a mercar?</label><input type="date" id="merDateIn" value="${merDate}"></div>
+      <div class="section-label" style="margin-top:4px;">Listas que vas a comprar</div>
+      ${open.map(l=>`<label class="mer-pick"><input type="checkbox" ${merIsSel(l)?'checked':''} onchange="merToggle('${l.id}',this.checked)"><span>${escTxt(l.name)}<br><span class="li-sub">${merDateTxt(l.date)} · ${l.items.filter(i=>!i.done).length} por comprar</span></span></label>`).join('') || '<div class="li-sub">No tienes listas abiertas.</div>'}
+      ${other.length?`<button class="btn secondary block" style="margin-top:10px;" onclick="merReschedule()">📅 Pasar ${other.length===1?'esta lista':'estas '+other.length+' listas'} al ${merDateTxt(merDate).replace(/ de \d+$/,'')}</button>`:''}
+      <button class="btn secondary block" style="margin-top:10px;" onclick="budListForm('','${merDate}')">+ Nueva lista para esta fecha</button>
+    </div>
+    ${rows.length?`
+    <div class="no-print">
+      <div class="tabs-inner"><button class="chip ${merOrder==='store'?'active':''}" onclick="merSetOrder('store')">Por tienda</button><button class="chip ${merOrder==='cat'?'active':''}" onclick="merSetOrder('cat')">Por categoría</button><button class="chip ${merPrices?'active':''}" aria-pressed="${merPrices}" onclick="merPrices=!merPrices;renderMer()">${merPrices?'✓ ':''}Con precios</button></div>
+      ${noStore&&merOrder==='store'?`<div class="alert"><span class="ic">🏪</span><div>${noStore} producto(s) sin tienda. Asígnala una vez y la app la recuerda: así la lista sale en el orden de tu recorrido.<br><button class="btn sm" style="margin-top:8px;" onclick="merStoresForm()">Asignar tiendas</button></div></div>`:''}
+      <div class="two-col" style="grid-template-columns:1fr 1fr;margin-bottom:8px;">
+        <button class="btn block" onclick="merPrint()">🖨️ Imprimir</button>
+        <button class="btn block" onclick="merSavePdf()">💾 Guardar PDF</button>
+      </div>
+      ${sel.map(l=>`<button class="btn secondary block" style="margin-bottom:8px;" onclick="merGo('${l.id}')">✅ Ir marcando${sel.length>1?': '+escTxt(l.name):' en el celular'}</button>`).join('')}
+    </div>
+    <div class="card" id="merSheet">
+      <h3 style="font-size:17px;margin-bottom:2px;">Lista para mercar</h3>
+      <div class="li-sub">${merDateTxt(merDate)} · ${rows.length} producto(s)</div>
+      ${gs.map(g=>`<div class="mer-g"><span class="no-print">${escTxt(g.icon)} </span>${escTxt(g.title)}${merOrder==='store'||merPrices?`<span class="li-sub" style="font-weight:500;"> · ${g.rows.length}${merPrices&&budSum(g.rows,r=>r.est)?' · '+fmt(budSum(g.rows,r=>r.est)):''}</span>`:''}</div>
+        ${g.rows.map(r=>`<div class="mer-row" onclick="budItemForm('${r.lid}','${r.iid}')"><span class="bx"></span><div class="li-body"><div class="li-title">${escTxt(r.name)}</div><div class="li-sub">${escTxt(merSub(r))}</div></div><div class="li-sub" style="white-space:nowrap;">${escTxt(merQty(r))}</div>${merPrices?`<div class="li-amount" style="min-width:66px;text-align:right;">${r.est?fmt(r.est):'—'}</div>`:''}</div>`).join('')}`).join('')}
+      ${merPrices?`<div class="drow" style="margin-top:10px;border:none;"><span>Total estimado${noPrice?` (faltan ${noPrice} precios)`:''}</span><b>${fmt(total)}</b></div>`:''}
+    </div>`
+    :`<div class="card"><div class="empty"><div class="big">🗓️</div>${sel.length?'No queda nada por comprar en estas listas.':'No hay listas para esta fecha. Marca una de arriba o crea una nueva.'}</div></div>`}`;
+  document.getElementById('merDateIn').addEventListener('change', e=>{ if(e.target.value){ merDate = e.target.value; merSel = {}; renderMer(); } });
+}
+function merToggle(id,on){ merSel[id] = on; renderMer(); }
+function merSetOrder(o){ merOrder = o; renderMer(); }
+function merReschedule(){
+  merLists().forEach(l=>{ l.date = merDate; });
+  merSel = {}; saveState(); renderAll(); toast('Lista programada para esa fecha');
+}
+function merGo(id){ budOpenList = id; document.querySelector('.tab-btn[data-view="presupuesto"]').click(); window.scrollTo(0,0); }
+function merStoresForm(){
+  const rows = [].concat(...merGroups().map(g=>g.rows)).filter(r=>!r.store);
+  openModal(`
+    <div class="modal-head"><h3>¿Dónde compras cada producto?</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <p class="li-sub" style="margin-top:0;">Escribe la tienda o elige una de las que ya usas. Deja vacío lo que no sepas.</p>
+    <datalist id="msStores">${budStores().map(s=>`<option value="${escAttr(s)}">`).join('')}</datalist>
+    ${rows.map(r=>`<div class="drow" style="align-items:center;"><span style="color:var(--text);flex:1;">${escTxt(r.name)}</span><div class="field" style="margin:0;width:150px;"><input class="msIn" list="msStores" data-l="${r.lid}" data-i="${r.iid}" aria-label="Tienda de ${escAttr(r.name)}" placeholder="Tienda"></div></div>`).join('')}
+    <button class="btn block" style="margin-top:12px;position:sticky;bottom:0;" onclick="merSaveStores()">Guardar tiendas</button>`);
+}
+function merSaveStores(){
+  const known = budStores(); let n = 0;
+  document.querySelectorAll('.msIn').forEach(e=>{
+    let v = e.value.trim(); if(!v) return;
+    const k = known.find(s=>budNorm(s)===budNorm(v)); if(k) v = k; else known.push(v);
+    const src = budList(e.dataset.l).items.find(x=>x.id===e.dataset.i);
+    merLists().forEach(l=>l.items.forEach(i=>{ if(i.pid===src.pid && !i.store) i.store = v; }));
+    const p = budProd(src.pid); if(p) p.store = v;
+    n++;
+  });
+  saveState(); closeModal(); renderAll(); if(n) toast(n+' tienda(s) guardada(s)');
+}
+
+/* ---- PDF propio, sin librerías ni internet (carta, Helvetica) ---- */
+const MER_WIN = {'€':128,'…':133,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151};
+function merWin(s){
+  return Array.from(String(s).normalize('NFC')).map(c=>{ const n = MER_WIN[c]||c.codePointAt(0); return n>=32&&n<256&&!(n>126&&n<160&&!MER_WIN[c]) ? String.fromCharCode(n) : ''; }).join('').replace(/\s+/g,' ').trim();
+}
+let _merCtx = null;
+function merWidth(s,size,bold){
+  _merCtx = _merCtx || document.createElement('canvas').getContext('2d');
+  _merCtx.font = (bold?'bold ':'')+'100px Helvetica, Arial, sans-serif';
+  return _merCtx.measureText(s).width*size/100;
+}
+function merFit(s,size,max,bold){
+  s = String(s); if(merWidth(s,size,bold)<=max) return s;
+  while(s.length>1 && merWidth(s+'…',size,bold)>max) s = s.slice(0,-1);
+  return s.trim()+'…';
+}
+function merPdfBlob(){
+  const gs = merGroups(), rows = [].concat(...gs.map(g=>g.rows)), pages = [];
+  const X0 = 46, X1 = 566, xQ = 330, xE = 478; let ops = [], y = 0;
+  const text = (x,yy,s,size,o={}) => {
+    if(o.right) x -= merWidth(s,size,o.bold);
+    const b = merWin(s).replace(/([\\()])/g,'\\$1');
+    ops.push(`BT /${o.bold?'F2':'F1'} ${size} Tf ${o.col||'0.1 0.14 0.13'} rg ${x.toFixed(2)} ${yy.toFixed(2)} Td (${b}) Tj ET`);
+  };
+  const line = (a,b,yy,g) => ops.push(`${g||0.85} G 0.6 w ${a} ${yy.toFixed(2)} m ${b} ${yy.toFixed(2)} l S`);
+  const DIM = '0.36 0.42 0.4', GR = '0.12 0.44 0.33';
+  const start = () => {
+    ops = []; pages.push(ops);
+    text(X0,738,'Lista para mercar',20,{bold:true,col:GR});
+    text(X0,720,merDateTxt(merDate)+'  ·  '+rows.length+' productos',10.5,{col:DIM});
+    text(X0+26,698,'Producto',9,{bold:true,col:DIM}); text(xQ,698,'Cantidad',9,{bold:true,col:DIM});
+    if(merPrices){ text(xE,698,'Estimado',9,{bold:true,col:DIM,right:true}); text(X1-68,698,'Pagado',9,{bold:true,col:DIM}); }
+    y = 690;
+  };
+  start();
+  gs.forEach(g=>{
+    const head = again => { y -= 22; text(X0,y,merFit(g.title+(again?' (continúa)':''),12.5,360,true),12.5,{bold:true,col:GR}); y -= 4; };
+    if(y-22-4-28<60) start();
+    head(false);
+    g.rows.forEach(r=>{
+      if(y-28<60){ start(); head(true); }
+      y -= 28;
+      const sub = merSub(r);
+      ops.push(`0.36 G 1 w ${X0} ${(y+5).toFixed(2)} 15 15 re S`);
+      text(X0+26,y+(sub?12:8),merFit(r.name,11.5,xQ-X0-36),11.5);
+      if(sub) text(X0+26,y+2.5,merFit(sub,8,xQ-X0-36),8,{col:DIM});
+      text(xQ,y+8,merFit(merQty(r),10.5,merPrices?88:220),10.5);
+      if(merPrices){ text(xE,y+8,r.est?fmt(r.est):'-',10.5,{right:true}); line(X1-68,X1,y+6,0.6); }
+      line(X0,X1,y-1);
+    });
+  });
+  if(y-30<60) start();
+  y -= 26;
+  if(merPrices){
+    const np = rows.filter(r=>!r.est).length;
+    text(X0,y,'Total estimado: '+fmt(budSum(rows,r=>r.est))+(np?' (faltan '+np+' precios)':''),11,{bold:true});
+    text(X1-76,y,'Total pagado',11,{bold:true,right:true}); line(X1-68,X1,y-2,0.6);
+  }
+  pages.forEach((p,n)=>{ ops = p; text(X1,34,'Página '+(n+1)+' de '+pages.length,8.5,{col:DIM,right:true}); });
+  // objetos: 1 catálogo, 2 páginas, 3 y 4 fuentes, luego página + contenido
+  const objs = ['<< /Type /Catalog /Pages 2 0 R >>',
+    `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((p,n)=>(5+n*2)+' 0 R').join(' ')}] >>`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+  pages.forEach((p,n)=>{ const c = p.join('\n');
+    objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6+n*2} 0 R >>`, `<< /Length ${c.length} >>\nstream\n${c}\nendstream`); });
+  let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'; const off = [];
+  objs.forEach((o,n)=>{ off.push(out.length); out += `${n+1} 0 obj\n${o}\nendobj\n`; });
+  const xref = out.length;
+  out += `xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  return new Blob([Uint8Array.from(out, c=>c.charCodeAt(0))], {type:'application/pdf'});
+}
+async function merSavePdf(){
+  try{
+    const r = await deliverFile(merPdfBlob(), 'lista-para-mercar-'+merDate+'.pdf');
+    if(r==='downloaded') toast('PDF descargado');
+  }catch(e){ alert('No se pudo crear el PDF: '+e.message); }
+}
+/* En iPhone y iPad la opción Imprimir está en el menú de compartir; en el PC se abre la impresión del navegador */
+const merIsIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+function merPrint(){
+  if(merIsIOS()){ toast('En el menú que se abre, elige «Imprimir»', 4000); merSavePdf(); return; }
+  document.body.classList.add('print-mercar');
+  const t = document.title; document.title = 'lista-para-mercar-'+merDate;
+  window.addEventListener('afterprint', ()=>{ document.body.classList.remove('print-mercar'); document.title = t; }, {once:true});
+  window.print();
+}
+
 function safe(fn, label){
   try{ fn(); }
   catch(err){ console.error('Error renderizando '+label+':', err); }
@@ -2771,7 +2978,7 @@ function renderAll(){
   safe(renderTx, 'movimientos');
   safe(renderInvestments, 'inversiones');
   safe(renderGoals, 'metas');
-  safe(renderAcc,'contabilidad'); safe(renderBud,'presupuesto'); safe(renderPrintSummary, 'resumen imprimible');
+  safe(renderAcc,'contabilidad'); safe(renderBud,'presupuesto'); safe(renderMer,'para mercar'); safe(renderPrintSummary, 'resumen imprimible');
 }
 renderAll();
 </script>
