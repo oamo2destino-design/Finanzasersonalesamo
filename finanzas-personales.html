@@ -979,7 +979,7 @@ const CAT_COLORS = {'Hogar':'#c4432b','Transporte':'#c98a1c','Ocio':'#2f6fb0','I
 function renderPieChart(){
   if(typeof Chart==='undefined') return;
   const now = new Date();
-  const ym = now.toISOString().slice(0,7);
+  const ym = todayISO().slice(0,7);
   const byCat = {};
   state.transactions.filter(t=>t.type==='expense'&&monthKey(t.date)===ym).forEach(t=>{
     byCat[t.category] = (byCat[t.category]||0)+t.amount;
@@ -1513,7 +1513,7 @@ function renderProjection(){
   document.getElementById('baseVal').textContent = 'base: '+fmt(base)+' + '+fmt(aporte)+'/mes';
 
   function project(rAnnual){
-    const rM = rAnnual/100/12;
+    const rM = Math.pow(1+rAnnual/100, 1/12) - 1; // tasa efectiva anual → mensual equivalente
     let val = base;
     const arr = [val];
     for(let m=1;m<=years*12;m++){
