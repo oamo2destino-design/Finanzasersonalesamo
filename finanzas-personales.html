@@ -278,6 +278,21 @@ table.sched tr.next td{background:var(--accent-soft);}
 .bud-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
 .bud-actions .btn{padding:11px 4px;justify-content:center;font-size:12.5px;}
 
+/* ---- Inventario ---- */
+#view-inventario{padding-bottom:70px;}
+.inv-row{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border-soft);}
+.inv-row:last-child{border-bottom:none;}
+.inv-buy{font-size:12.5px;font-weight:700;color:var(--expense);margin-top:2px;}
+.inv-step{display:flex;align-items:center;flex:0 0 auto;}
+.inv-step button{width:44px;height:44px;border-radius:10px;border:1px solid var(--border);background:var(--bg-soft);color:var(--text);font-size:20px;font-weight:700;cursor:pointer;}
+.inv-step button:disabled{opacity:.35;}
+.inv-step b{min-width:46px;text-align:center;font-family:var(--font-mono);font-size:15px;}
+.inv-crow{display:grid;grid-template-columns:1fr 68px 68px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--border-soft);font-size:13.5px;}
+.inv-crow > span:first-child{word-break:break-word;}
+.inv-crow input{width:100%;height:44px;text-align:center;font-size:16px;border:1px solid var(--border);border-radius:9px;background:var(--bg-soft);color:var(--text);}
+.inv-chead{font-size:11px;font-weight:700;color:var(--text-dim);text-align:center;}
+.inv-chead span:first-child{text-align:left;}
+
 /* ---- Para mercar ---- */
 #view-mercar{padding-bottom:70px;}
 .mer-pick{display:flex;align-items:center;gap:10px;min-height:44px;font-size:13.5px;border-bottom:1px solid var(--border-soft);cursor:pointer;}
@@ -315,6 +330,7 @@ table.sched tr.next td{background:var(--accent-soft);}
     <button class="tab-btn" data-view="creditos">🏦 Créditos</button>
     <button class="tab-btn" data-view="movimientos">💸 Ingresos/Gastos</button>
     <button class="tab-btn" data-view="presupuesto">🛒 Presupuesto</button>
+    <button class="tab-btn" data-view="inventario">📦 Inventario</button>
     <button class="tab-btn" data-view="mercar">🗓️ Para mercar</button>
     <button class="tab-btn" data-view="contabilidad">🧾 Contabilidad</button>
     <button class="tab-btn" data-view="inversiones">📈 Inversiones</button>
@@ -388,6 +404,9 @@ table.sched tr.next td{background:var(--accent-soft);}
       <input type="file" id="budFileInput" accept=".csv,.txt,text/csv,text/plain,text/comma-separated-values" style="display:none;">
     </section>
 
+    <!-- INVENTARIO -->
+    <section class="view" id="view-inventario"><div id="invRoot"></div></section>
+
     <!-- PARA MERCAR -->
     <section class="view" id="view-mercar"><div id="merRoot"></div></section>
 
@@ -451,7 +470,7 @@ table.sched tr.next td{background:var(--accent-soft);}
         </div>
         <div class="field">
           <label>Aporte mensual estimado ($)</label>
-          <input type="number" id="aporteMensual" value="0" step="10000">
+          <input inputmode="decimal" id="aporteMensual" value="0">
         </div>
         <div class="two-col">
           <div class="field"><label>Tasa optimista anual (%)</label><input type="number" id="tasaOpt" value="14" step="0.5"></div>
@@ -491,7 +510,7 @@ table.sched tr.next td{background:var(--accent-soft);}
         <h3>Exportar información (archivos)</h3>
         <p style="font-size:13px;color:var(--text-dim);margin-top:0;">Genera archivos con tus datos actuales para respaldo, análisis externo (Excel) o impresión (PDF). En algunos navegadores/entornos las descargas pueden estar bloqueadas — si te pasa, usa el respaldo por texto de arriba.</p>
         <button class="btn block" id="exportCsvBtn" style="margin-bottom:8px;">⇩ Exportar transacciones (CSV / Excel)</button>
-        <button class="btn secondary block" id="exportJsonBtn" style="margin-bottom:8px;">⇩ Exportar respaldo completo (JSON)</button>
+        <button class="btn secondary block" id="exportJsonBtn" style="margin-bottom:8px;">⇩ Exportar respaldo de datos, sin fotos (JSON)</button>
         <button class="btn block" id="fullBackupBtn" style="margin-bottom:8px;">💾 Respaldo con fotos de facturas (JSON)</button>
         <button class="btn secondary block" id="importJsonBtn">⇧ Restaurar respaldo (JSON)</button>
         <input type="file" id="jsonFileInput" accept=".json" style="display:none;">
@@ -648,8 +667,91 @@ document.getElementById('fabAdd').addEventListener('click', ()=>{
   else if(activeView==='view-contabilidad') openAccModal();
   else if(activeView==='view-presupuesto'){ const l = budOpenList && budList(budOpenList); if(l && !l.closed) budPicker(l.id); else budListForm(); }
   else if(activeView==='view-mercar') budListForm('', merDate);
+  else if(activeView==='view-inventario') invCountForm();
   else openTxModal();
 });
+
+/* Montos: 1.500.000 · 1,500,000 · 1'500.000 · $ 1.500.000,50 · 1500.5 → número. NaN si no se entiende. */
+function parseMonto(v){
+  let s = String(v==null?'':v).trim(); if(!s) return NaN;
+  if(/^-?\d+([.,]\d+)?e\+?\d+$/i.test(s)) return Number(s.replace(',','.'));
+  const neg = /^\(.*\)$/.test(s) || /^[^\d]*[-−]/.test(s);
+  s = s.replace(/COP|[\s$()+\-−]/gi,'').replace(/['’´]/g,'.');
+  if(!/^[\d.,]*\d[\d.,]*$/.test(s)) return NaN;
+  const seps = s.replace(/\d/g,''), last = Math.max(s.lastIndexOf('.'),s.lastIndexOf(',')), tail = s.length-last-1;
+  let n;
+  if(!seps) n = Number(s);
+  else if(/^[1-9]\d{0,2}([.,]\d{3})+$/.test(s)) n = Number(s.replace(/[.,]/g,''));          // solo miles
+  else {
+    const head = s.slice(0,last), sep = s[last];
+    // decimales: el último signo aparece una vez y lo anterior es entero, con o sin miles
+    if(head.includes(sep) || (tail===3 && seps.length>1) || !(/^\d*$/.test(head) || /^\d{1,3}([.,]\d{3})+$/.test(head))) return NaN;
+    n = Number((head.replace(/[.,]/g,'')||'0')+'.'+(s.slice(last+1)||'0'));
+  }
+  return neg ? -n : n;
+}
+const montoIn = v => v===''||v==null ? '' : String(Math.round(Number(v)*100)/100).replace('.',',');
+
+/* ---- Cuotas de créditos anotadas también como gasto ----
+   La app descuenta sola cada cuota en su fecha. Si un gasto se marca como pago de una cuota (loanId, loanN),
+   cuenta el gasto y la app deja de descontar esa cuota: queda una sola vez. */
+function loanTaken(){
+  const s = new Set(); state.transactions.forEach(t=>{ if(t.loanId && t.type==='expense') s.add(t.loanId+'|'+t.loanN); }); return s;
+}
+const loanCtx = () => ({taken:loanTaken(), ls:state.loans.map(l=>({l, nm:budNorm(l.name), sch:loanTotals(l).schedule}))});
+function loanMatch(t, ctx){
+  if(t.type!=='expense' || t.loanId || t.loanOk || !state.loans.length) return null;
+  ctx = ctx || loanCtx();
+  const txt = budNorm([t.category,t.subcategory,t.subcategory2,t.note].join(' ')), taken = ctx.taken; let best = null;
+  ctx.ls.forEach(({l,nm,sch})=>{
+    const named = (nm.length>2 && txt.includes(nm)) || /\b(cuotas?|creditos?|prestamos?|hipoteca)\b/.test(txt);
+    sch.forEach(r=>{
+      if(taken.has(l.id+'|'+r.n)) return;
+      const diff = Math.abs(t.amount-r.cuota)/r.cuota; if(diff>(named?0.35:0.05)) return;
+      const days = Math.abs(daysBetween(r.date,t.date)); if(days>15) return;
+      const score = days/15+diff; if(!best || score<best.score) best = {loan:l, n:r.n, date:r.date, cuota:r.cuota, score};
+    });
+  });
+  return best;
+}
+const daysBetween = (a,b) => Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/86400000);
+const loanDups = () => { if(!state.loans.length) return []; const c = loanCtx(); return state.transactions.filter(t=>loanMatch(t,c)); };
+/* Si cambia tipo, monto o fecha, la marca anterior ya no vale y se vuelve a revisar */
+function txAssign(tx,data){
+  if(['type','amount','date'].some(k=>tx[k]!==data[k])){ delete tx.loanId; delete tx.loanN; delete tx.loanOk; }
+  return Object.assign(tx,data);
+}
+function loanReview(){
+  const ds = loanDups(); if(!ds.length){ closeModal(); return; }
+  openModal(`
+    <div class="modal-head"><h3>¿Es la cuota de un crédito?</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <p class="li-sub" style="margin-top:0;">La app ya descuenta sola cada cuota en su fecha. Si este gasto es esa misma cuota, se está restando dos veces de tu liquidez.</p>
+    ${ds.slice(0,20).map(t=>{ const m = loanMatch(t); return `<div class="card" style="box-shadow:none;">
+      <div class="li-title">${escTxt(t.category+(t.note?' · '+t.note:''))} — ${fmt(t.amount)}</div><div class="li-sub">Gasto del ${escTxt(t.date)}</div>
+      <div class="li-sub" style="margin:6px 0 10px;">Se parece a la cuota ${m.n} de <b>${escTxt(m.loan.name)}</b>: ${fmt(m.cuota)}, ${m.date}.</div>
+      <button class="btn block" onclick="loanMark('${t.id}',true)">Sí, es la cuota: contarla una vez</button>
+      <button class="btn secondary block" style="margin-top:8px;" onclick="loanMark('${t.id}',false)">No, es otro gasto</button></div>`; }).join('')}`);
+}
+function loanMark(id,yes){
+  const t = state.transactions.find(x=>x.id===id), m = t && loanMatch(t);
+  if(t && yes && m){ t.loanId = m.loan.id; t.loanN = m.n; } else if(t) t.loanOk = true;
+  saveState(); renderAll(); loanReview(); toast(yes ? 'Listo: la cuota se cuenta una sola vez' : 'Se conserva como otro gasto');
+}
+
+/* ---- Fotos que aún no están en un respaldo con fotos ---- */
+function photosPending(){
+  const done = new Set((state.photoBackup && state.photoBackup.ids)||[]), all = allReferencedImgIds();
+  return {total:all.length, pend:all.filter(i=>!done.has(i)).length, date:state.photoBackup ? state.photoBackup.date : ''};
+}
+function backupPhotoNote(title){
+  const f = photosPending(); if(!f.total) return false;
+  openModal(`
+    <div class="modal-head"><h3>${title}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="alert"><span class="ic">📷</span><div>Este respaldo <b>no incluye tus ${f.total} foto(s)</b> de facturas y pagos. ${f.pend ? (f.date ? f.pend+' no están en tu último respaldo con fotos ('+f.date+').' : 'Todavía no has hecho un respaldo con fotos.') : 'Todas están en tu respaldo con fotos del '+f.date+'.'}</div></div>
+    <button class="btn ${f.pend?'':'secondary'} block" onclick="closeModal();exportFullBackup()">💾 Guardar respaldo con fotos</button>
+    <button class="btn secondary block" style="margin-top:8px;" onclick="closeModal()">${f.pend?'Ahora no':'Cerrar'}</button>`);
+  return true;
+}
 
 /* ======================= AMORTIZACIÓN (SISTEMA FRANCÉS) ======================= */
 function addMonths(dateStr, n){
@@ -658,7 +760,8 @@ function addMonths(dateStr, n){
   return d.toISOString().slice(0,10);
 }
 function amortize(principal, annualRatePct, months, startDate){
-  const r = (annualRatePct/100)/12;
+  // tasa efectiva anual → mensual equivalente (dividir entre 12 solo vale para una tasa nominal)
+  const r = Math.pow(1+annualRatePct/100, 1/12) - 1;
   const cuota = r===0 ? principal/months : principal * r / (1 - Math.pow(1+r, -months));
   let saldo = principal;
   const schedule = [];
@@ -708,6 +811,7 @@ function renderAlerts(){
       }
     });
   }catch(e){}
+  try{ const n = loanDups().length; if(n) items.push({type:'dup', n}); }catch(e){}
   try{ budAlerts().forEach(txt=>items.push({type:'bud', txt})); }catch(e){}
   const hasData = state.loans.length || state.transactions.length || state.investments.length || (state.budget && ((state.budget.products||[]).length || (state.budget.lists||[]).length)) || (state.accounting && state.accounting.docs && state.accounting.docs.length);
   if(hasData){
@@ -716,6 +820,7 @@ function renderAlerts(){
       items.push({type:'backup', neverBackedUp: !state.lastBackup, daysSinceBackup});
     }
   }
+  try{ const f = photosPending(); if(f.pend && (!f.date || daysUntil(f.date)<=-14)) items.push({type:'photos', pend:f.pend}); }catch(e){}
   if(items.length===0){ box.innerHTML=''; return; }
   box.innerHTML = items.map(it=>{
     if(it.type==='backup'){
@@ -725,6 +830,8 @@ function renderAlerts(){
         — toca el ícono 💾 arriba para descargar un respaldo JSON de tus datos.</div>
       </div>`;
     }
+    if(it.type==='dup') return `<div class="alert"><span class="ic">🏦</span><div><b>${it.n} gasto(s)</b> parecen cuotas de créditos que la app ya descuenta. Se estarían restando dos veces.<br><button class="btn sm" style="margin-top:8px;" onclick="loanReview()">Revisar</button></div></div>`;
+    if(it.type==='photos') return `<div class="alert"><span class="ic">📷</span><div><b>${it.pend} foto(s) sin respaldo.</b> El respaldo 💾 de arriba guarda tus datos, pero no las fotos.<br><button class="btn sm" style="margin-top:8px;" onclick="exportFullBackup()">Guardar respaldo con fotos</button></div></div>`;
     if(it.type==='bud') return `<div class="alert"><span class="ic">🛒</span><div><b>Superaste</b> ${escapeHtml(it.txt)}.</div></div>`;
     if(it.type==='bill'){
       return `<div class="alert">
@@ -770,9 +877,10 @@ function totalIncomeAll(){ return state.transactions.filter(t=>t.type==='income'
 function totalExpenseAll(){ return state.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0); }
 function loanPaymentsToDate(){
   let total=0;
+  const taken = loanTaken(); // cuotas que ya cuentan como gasto
   state.loans.forEach(l=>{
     const {schedule} = loanTotals(l);
-    schedule.forEach(r=>{ if(r.date<=todayISO()) total += r.cuota; });
+    schedule.forEach(r=>{ if(r.date<=todayISO() && !taken.has(l.id+'|'+r.n)) total += r.cuota; });
   });
   return total;
 }
@@ -915,9 +1023,10 @@ function openLoanModal(existing){
     <div class="modal-head"><h3>${existing?'Editar crédito':'Nuevo crédito / préstamo'}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
     <div class="field"><label>Nombre del crédito</label><input id="fLoanName" value="${l.name}" placeholder="Ej. Crédito vehicular"></div>
     <div class="two-col">
-      <div class="field"><label>Monto principal ($)</label><input id="fLoanPrincipal" type="number" value="${l.principal}" step="1000"></div>
+      <div class="field"><label>Monto principal ($)</label><input id="fLoanPrincipal" inputmode="decimal" value="${montoIn(l.principal)}"></div>
       <div class="field"><label>Tasa efectiva anual (%)</label><input id="fLoanRate" type="number" value="${l.rate}" step="0.1"></div>
     </div>
+    <div class="li-sub" style="margin:-4px 0 12px;">Usa la tasa que tu banco llama «efectiva anual» o «E.A.», no la mensual ni la nominal.</div>
     <div class="two-col">
       <div class="field"><label>Plazo (meses)</label><input id="fLoanMonths" type="number" value="${l.months}" step="1"></div>
       <div class="field"><label>Fecha de inicio</label><input id="fLoanStart" type="date" value="${l.startDate}"></div>
@@ -928,7 +1037,7 @@ function openLoanModal(existing){
 }
 function saveLoan(id){
   const name = document.getElementById('fLoanName').value.trim() || 'Crédito';
-  const principal = parseFloat(document.getElementById('fLoanPrincipal').value)||0;
+  const principal = parseMonto(document.getElementById('fLoanPrincipal').value)||0;
   const rate = parseFloat(document.getElementById('fLoanRate').value)||0;
   const months = parseInt(document.getElementById('fLoanMonths').value)||1;
   const startDate = document.getElementById('fLoanStart').value || todayISO();
@@ -1048,7 +1157,7 @@ function openTxModal(existing){
       </div>
     </div>
     <div class="two-col">
-      <div class="field"><label>Monto ($)</label><input id="fTxAmount" type="number" value="${t.amount}" step="1000"></div>
+      <div class="field"><label>Monto ($)</label><input id="fTxAmount" inputmode="decimal" value="${montoIn(t.amount)}"></div>
       <div class="field"><label>Fecha</label><input id="fTxDate" type="date" value="${t.date}"></div>
     </div>
     <div class="field"><label>Nota (opcional)</label><input id="fTxNote" value="${t.note||''}" placeholder="Ej. Mercado de la semana"></div>
@@ -1095,17 +1204,17 @@ function saveTx(id){
   const category = document.getElementById('fTxCat').value;
   const subcategory = document.getElementById('fTxSub').value;
   const subcategory2 = document.getElementById('fTxSub2').value;
-  const amount = parseFloat(document.getElementById('fTxAmount').value)||0;
+  const amount = parseMonto(document.getElementById('fTxAmount').value)||0;
   const date = document.getElementById('fTxDate').value || todayISO();
   const note = document.getElementById('fTxNote').value.trim();
   if(amount<=0){ alert('Ingresa un monto válido.'); return; }
   if(id){
     const tx = state.transactions.find(t=>t.id===id);
-    Object.assign(tx, {type, category, subcategory, subcategory2, amount, date, note});
+    txAssign(tx, {type, category, subcategory, subcategory2, amount, date, note});
   } else {
     state.transactions.push({id:uid(), type, category, subcategory, subcategory2, amount, date, note});
   }
-  saveState(); closeModal(); renderAll();
+  saveState(); closeModal(); renderAll(); loanReview();
 }
 function deleteTx(id){
   state.transactions = state.transactions.filter(t=>t.id!==id);
@@ -1123,7 +1232,7 @@ function renderTx(){
     return `
     <div class="list-item">
       <div class="li-ic ${t.type}">${t.type==='income'?'⬆':'⬇'}</div>
-      <div class="li-body"><div class="li-title">${catLabel}${t.note?' · '+t.note:''}</div><div class="li-sub">${t.date}</div></div>
+      <div class="li-body"><div class="li-title">${catLabel}${t.note?' · '+t.note:''}</div><div class="li-sub">${t.date}${t.loanId?' · 🏦 cuota de crédito':''}</div></div>
       <div class="li-amount ${t.type}">${t.type==='income'?'+':'-'}${fmt(t.amount)}</div>
       <button class="li-del" onclick='openTxModal(${JSON.stringify(t).replace(/'/g,"&#39;")})'>✎</button>
     </div>`;
@@ -1256,29 +1365,42 @@ function removeSubSubcategory(type, idx, si, ssi){
 document.getElementById('manageCatBtn').addEventListener('click', ()=>openCatManager('expense', null));
 
 /* CSV import */
+/* Acepta 2026-01-31 y 31/01/2026 (día primero) */
+function csvDate(v){
+  let m = String(v||'').trim().match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/), y, mo, d;
+  if(m) [,y,mo,d] = m; else { m = String(v||'').trim().match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/); if(!m) return ''; [,d,mo,y] = m; }
+  const x = new Date(+y,+mo-1,+d); if(x.getMonth()!==mo-1 || x.getDate()!==+d) return '';
+  return y+'-'+String(+mo).padStart(2,'0')+'-'+String(+d).padStart(2,'0');
+}
 document.getElementById('importCsvBtn').addEventListener('click', ()=> document.getElementById('csvFileInput').click());
 document.getElementById('csvFileInput').addEventListener('change', e=>{
   const file = e.target.files[0]; if(!file) return;
   const reader = new FileReader();
   reader.onload = ()=>{
     try{
-      const text = reader.result;
-      const lines = text.split(/\r?\n/).filter(l=>l.trim());
-      let start = 0;
-      if(/fecha|date|monto|amount/i.test(lines[0])) start = 1;
-      let added = 0;
+      const rows = budCsvRows(reader.result).map(r=>r.map(c=>c.trim()));
+      const head = (rows[0]||[]).map(budNorm), hasHead = /fecha|date|monto|amount/.test(head.join(' '));
+      const find = (...n) => head.findIndex(h=>n.includes(h));
+      const ix = {date:find('fecha','date'), type:find('tipo','type'), category:find('categoria','category'), subcategory:find('subcategoria'), subcategory2:find('subsubcategoria','sub-subcategoria'), amount:find('monto','amount','valor'), note:find('nota','note')};
+      const byName = hasHead && ix.date>=0 && ix.type>=0 && ix.amount>=0;
+      let added = 0; const bad = [];
       ensureCategories();
-      for(let i=start;i<lines.length;i++){
-        const cols = lines[i].split(',').map(c=>c.trim().replace(/^"|"$/g,''));
+      for(let i=hasHead?1:0;i<rows.length;i++){
+        const cols = rows[i];
         if(cols.length<3) continue;
-        // Soporta 7 columnas (fecha,tipo,categoria,subcategoria,subsubcategoria,monto,nota),
-        // el formato de 6 (sin sub-subcategoria) o el antiguo de 5 (sin subcategoria)
+        // Con encabezado se usa el nombre de cada columna. Sin él: 7 columnas (fecha,tipo,categoria,subcategoria,
+        // subsubcategoria,monto,nota), 6 (sin sub-subcategoria) o 5 (sin subcategoria)
         let date, type, category, subcategory, subcategory2, amount, note;
-        if(cols.length>=7){ [date, type, category, subcategory, subcategory2, amount, note] = cols; }
+        if(byName){ [date,type,category,subcategory,subcategory2,amount,note] = ['date','type','category','subcategory','subcategory2','amount','note'].map(k=>cols[ix[k]]||''); }
+        else if(cols.length>=7){ [date, type, category, subcategory, subcategory2, amount, note] = cols; }
         else if(cols.length>=6){ [date, type, category, subcategory, amount, note] = cols; subcategory2=''; }
         else { [date, type, category, amount, note] = cols; subcategory=''; subcategory2=''; }
-        const amt = parseFloat(amount)||0;
-        if(amt===0) continue;
+        const amt = parseMonto(amount), day = csvDate(date);
+        // un monto con comas y sin comillas se reparte en varias columnas: mejor avisar que guardarlo mal
+        const ai = byName ? ix.amount : cols.length>=7 ? 5 : cols.length>=6 ? 4 : 3, max = byName ? head.length : 7;
+        const split = (/^\$?\s*-?\d{1,3}$/.test(amount||'') && /^\d{3}(\.\d+)?$/.test(cols[ai+1]||'')) || (!byName && [subcategory,subcategory2].some(c=>/^\$?\s*\d{1,3}$/.test(c||'')));
+        if(cols.length>max && ai===max-2) note = cols.slice(max-1).join(', '); // nota con comas sin comillas
+        if(!amt || !day || split){ bad.push(i+1); continue; }
         const finalType = /ingreso|income/i.test(type)?'income':'expense';
         const finalCat = category || 'Otros';
         let cat = catList(finalType).find(c=>c.name===finalCat);
@@ -1289,14 +1411,15 @@ document.getElementById('csvFileInput').addEventListener('change', e=>{
           if(subcategory2 && !sub.subs.includes(subcategory2)) sub.subs.push(subcategory2);
         }
         state.transactions.push({
-          id:uid(), date: /^\d{4}-\d{2}-\d{2}$/.test(date)?date:todayISO(),
+          id:uid(), date: day,
           type: finalType,
           category: finalCat, subcategory: subcategory||'', subcategory2: subcategory2||'', amount: Math.abs(amt), note: note||''
         });
         added++;
       }
       saveState(); renderAll();
-      alert(added+' transacciones importadas.\nFormato esperado por columna: fecha,tipo,categoria,subcategoria,subsubcategoria,monto,nota');
+      alert(added+' transacciones importadas.'+(bad.length?'\n\nNo se importaron '+bad.length+' fila(s) porque la fecha o el monto no se entienden: '+bad.slice(0,15).join(', ')+(bad.length>15?'…':'')+'. Corrígelas e importa solo esas.':'')+'\n\nColumnas: fecha,tipo,categoria,subcategoria,subsubcategoria,monto,nota');
+      loanReview();
     }catch(err){ alert('No se pudo leer el archivo CSV.'); }
   };
   reader.readAsText(file);
@@ -1313,8 +1436,8 @@ function openInvModal(existing){
       <select id="fInvType">${['Acciones','Fondos','Bienes raíces','Criptomonedas','Otro'].map(o=>`<option ${o===i.type?'selected':''}>${o}</option>`).join('')}</select>
     </div>
     <div class="two-col">
-      <div class="field"><label>Monto invertido ($)</label><input id="fInvInvested" type="number" value="${i.invested}" step="1000"></div>
-      <div class="field"><label>Valor actual ($)</label><input id="fInvCurrent" type="number" value="${i.currentValue}" step="1000"></div>
+      <div class="field"><label>Monto invertido ($)</label><input id="fInvInvested" inputmode="decimal" value="${montoIn(i.invested)}"></div>
+      <div class="field"><label>Valor actual ($)</label><input id="fInvCurrent" inputmode="decimal" value="${montoIn(i.currentValue)}"></div>
     </div>
     <div class="field"><label>Fecha de inversión</label><input id="fInvDate" type="date" value="${i.date}"></div>
     <button class="btn block" onclick="saveInv('${i.id||''}')">${existing?'Guardar cambios':'Registrar inversión'}</button>
@@ -1324,8 +1447,8 @@ function openInvModal(existing){
 function saveInv(id){
   const name = document.getElementById('fInvName').value.trim() || 'Inversión';
   const type = document.getElementById('fInvType').value;
-  const invested = parseFloat(document.getElementById('fInvInvested').value)||0;
-  const currentValue = parseFloat(document.getElementById('fInvCurrent').value)||0;
+  const invested = parseMonto(document.getElementById('fInvInvested').value)||0;
+  const currentValue = parseMonto(document.getElementById('fInvCurrent').value)||0;
   const date = document.getElementById('fInvDate').value || todayISO();
   if(invested<=0){ alert('Ingresa un monto invertido válido.'); return; }
   if(id){
@@ -1382,7 +1505,7 @@ document.getElementById('runProjBtn').addEventListener('click', renderProjection
 function renderProjection(){
   if(typeof Chart==='undefined'){ alert('La librería de gráficos no cargó (revisa tu conexión). Los cálculos siguen funcionando, pero el gráfico no se puede mostrar.'); return; }
   const years = parseInt(document.getElementById('horizonRange').value);
-  const aporte = parseFloat(document.getElementById('aporteMensual').value)||0;
+  const aporte = parseMonto(document.getElementById('aporteMensual').value)||0;
   const rOpt = parseFloat(document.getElementById('tasaOpt').value)||0;
   const rCons = parseFloat(document.getElementById('tasaCons').value)||0;
   const rPes = parseFloat(document.getElementById('tasaPes').value)||0;
@@ -1425,7 +1548,7 @@ function openGoalModal(existing){
     <div class="modal-head"><h3>${existing?'Editar meta':'Nueva meta'}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
     <div class="field"><label>Nombre de la meta</label><input id="fGoalName" value="${g.name}" placeholder="Ej. Fondo de emergencia"></div>
     <div class="two-col">
-      <div class="field"><label>Monto objetivo ($)</label><input id="fGoalTarget" type="number" value="${g.target}" step="1000"></div>
+      <div class="field"><label>Monto objetivo ($)</label><input id="fGoalTarget" inputmode="decimal" value="${montoIn(g.target)}"></div>
       <div class="field"><label>Fecha límite</label><input id="fGoalDeadline" type="date" value="${g.deadline}"></div>
     </div>
     <button class="btn block" onclick="saveGoal('${g.id||''}')">${existing?'Guardar':'Crear meta'}</button>
@@ -1434,7 +1557,7 @@ function openGoalModal(existing){
 }
 function saveGoal(id){
   const name = document.getElementById('fGoalName').value.trim()||'Meta';
-  const target = parseFloat(document.getElementById('fGoalTarget').value)||0;
+  const target = parseMonto(document.getElementById('fGoalTarget').value)||0;
   const deadline = document.getElementById('fGoalDeadline').value;
   if(target<=0){ alert('Ingresa un monto objetivo válido.'); return; }
   if(id){ Object.assign(state.goals.find(g=>g.id===id), {name,target,deadline}); }
@@ -1494,7 +1617,7 @@ document.getElementById('loadSampleBtn').addEventListener('click', ()=>{
   alert('Datos de ejemplo cargados. Puedes editarlos, borrarlos o partir de cero con "Borrar todos los datos".');
 });
 document.getElementById('clearAllBtn').addEventListener('click', ()=>{
-  if(!confirm('¿Borrar TODOS tus datos (créditos, movimientos, inversiones, metas, presupuesto y listas de compras)? Esta acción no se puede deshacer. Considera exportar un respaldo JSON antes.')) return;
+  if(!confirm('¿Borrar TODOS tus datos (créditos, movimientos, inversiones, metas, presupuesto, inventario y listas de compras)? Esta acción no se puede deshacer. Considera exportar un respaldo JSON antes.')) return;
   const keepTheme = state.theme, keepBackup = state.lastBackup;
   try{ allReferencedImgIds().forEach(id=>delImage(id).catch(()=>{})); }catch(e){}
   state = defaultState();
@@ -1505,7 +1628,7 @@ document.getElementById('clearAllBtn').addEventListener('click', ()=>{
 document.getElementById('exportCsvBtn').addEventListener('click', ()=>{
   let csv = 'fecha,tipo,categoria,subcategoria,subsubcategoria,monto,nota\n';
   state.transactions.forEach(t=>{
-    csv += `${t.date},${t.type==='income'?'ingreso':'gasto'},${t.category},${t.subcategory||''},${t.subcategory2||''},${t.amount},"${(t.note||'').replace(/"/g,'""')}"\n`;
+    csv += `${t.date},${t.type==='income'?'ingreso':'gasto'},${t.category},${t.subcategory||''},${t.subcategory2||''},${Math.round(t.amount*100)/100},"${(t.note||'').replace(/"/g,'""')}"\n`;
   });
   const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
   const a = document.createElement('a');
@@ -1519,7 +1642,7 @@ function exportBackupJson(){
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = 'respaldo_finpersonal_'+todayISO()+'.json';
   a.click();
-  renderAlerts();
+  renderAlerts(); backupPhotoNote('Respaldo de datos exportado');
 }
 document.getElementById('exportJsonBtn').addEventListener('click', exportBackupJson);
 document.getElementById('backupBtn').addEventListener('click', copyBackupToClipboard);
@@ -1534,7 +1657,8 @@ function copyBackupToClipboard(){
   saveState(); renderAlerts();
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(()=>{
-      alert('Respaldo copiado. Pégalo en Notas, un correo o un mensaje para guardarlo.');
+      const msg = 'Respaldo copiado. Pégalo en Notas, un correo o un mensaje para guardarlo.';
+      if(backupPhotoNote('Respaldo copiado')) toast('Pégalo en Notas, un correo o un mensaje', 5000); else alert(msg);
     }).catch(()=>{ openBackupTextModal(text); });
   } else {
     openBackupTextModal(text);
@@ -1544,6 +1668,7 @@ function openBackupTextModal(text){
   openModal(`
     <div class="modal-head"><h3>Respaldo (copia manual)</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
     <p style="font-size:12.5px;color:var(--text-dim);">Toca dentro del recuadro, "Seleccionar todo" y "Copiar". Pega el texto en Notas, un correo o un mensaje para guardarlo.</p>
+    ${photosPending().total && text.trim()[0]==='{'?`<div class="alert"><span class="ic">📷</span><div>Este texto <b>no incluye tus ${photosPending().total} foto(s)</b>. Guárdalas con «Respaldo con fotos», en Contabilidad o Reportes.</div></div>`:''}
     <textarea id="backupTextArea" readonly style="width:100%;height:220px;font-family:var(--font-mono);font-size:11px;padding:10px;border-radius:9px;border:1px solid var(--border);background:var(--bg-soft);color:var(--text);">${escapeHtml(text)}</textarea>
     <button class="btn block" style="margin-top:10px;" onclick="copyBackupTextArea()">📋 Intentar copiar automáticamente</button>
   `);
@@ -1863,7 +1988,7 @@ function openAccModal(id, preImgs){
     <div class="field"><label>Concepto</label><input id="accConcept" value="${escAttr(d.concept)}" placeholder="Ej. Insumos odontológicos"></div>
 
     <div class="two-col">
-      <div class="field"><label>Valor total ($)</label><input id="accTotal" type="number" inputmode="numeric" step="1" value="${escAttr(d.total)}"></div>
+      <div class="field"><label>Valor total ($)</label><input id="accTotal" inputmode="decimal" value="${montoIn(d.total)}"></div>
       <div class="field"><label>IVA incluido</label><select id="accIva">${ivaOptions(d.ivaRate)}</select></div>
     </div>
     <div class="li-sub" id="accCalc" style="margin:-4px 0 12px;"></div>
@@ -1894,7 +2019,7 @@ function openAccModal(id, preImgs){
   `);
   renderAccPhotoStrip();
   const updCalc = ()=>{
-    const c = accCalc(document.getElementById('accTotal').value, document.getElementById('accIva').value);
+    const c = accCalc(parseMonto(document.getElementById('accTotal').value)||0, document.getElementById('accIva').value);
     document.getElementById('accCalc').textContent = 'Base: '+fmt(c.base)+'  ·  IVA: '+fmt(c.iva)+'  ·  Total: '+fmt(c.total);
   };
   updCalc();
@@ -1939,7 +2064,7 @@ function accRemovePhoto(i){
 function saveAccDoc(){
   ensureAcc();
   const g = id => document.getElementById(id);
-  const total = Math.round(parseFloat(g('accTotal').value)||0);
+  const total = Math.round(parseMonto(g('accTotal').value)||0);
   if(total<=0){ alert('Ingresa el valor total del documento.'); return; }
   const direction = accForm.direction, status = accForm.status;
   const rate = Number(g('accIva').value)||0;
@@ -1969,7 +2094,7 @@ function saveAccDoc(){
   // fotos quitadas de un registro existente
   (accForm.orig||[]).forEach(id=>{ if(doc.imgs.indexOf(id)<0) delImage(id).catch(()=>{}); });
   saveState(); closeModal(); renderAll();
-  toast('Registro guardado');
+  toast('Registro guardado'); loanReview();
 }
 function syncAccTx(doc){
   const type = doc.direction==='egreso' ? 'expense' : 'income';
@@ -1978,7 +2103,7 @@ function syncAccTx(doc){
     const note = [doc.docType + (doc.number?' '+doc.number:''), doc.third].filter(Boolean).join(' · ');
     const data = {type, category: doc.category||'Otros', subcategory: doc.subcategory||'', subcategory2:'', amount: doc.total, date: doc.paidDate||doc.date, note};
     const tx = doc.txId && state.transactions.find(t=>t.id===doc.txId);
-    if(tx) Object.assign(tx, data);
+    if(tx) txAssign(tx, data);
     else { doc.txId = uid(); state.transactions.push(Object.assign({id:doc.txId}, data)); }
   } else if(doc.txId){
     state.transactions = state.transactions.filter(t=>t.id!==doc.txId);
@@ -2195,7 +2320,6 @@ async function exportAccCsv(){
 async function exportFullBackup(){
   try{
     toast('Preparando respaldo con fotos…', 0);
-    state.lastBackup = todayISO(); saveState();
     const images = {};
     for(const id of allReferencedImgIds()){
       const [full, thumb] = await Promise.all([getImage('full',id), getImage('thumb',id)]);
@@ -2205,8 +2329,9 @@ async function exportFullBackup(){
     const blob = new Blob([JSON.stringify(payload)], {type:'application/json'});
     hideToast();
     const r = await deliverFile(blob, 'finpersonal_respaldo_completo_'+todayISO()+'.json');
+    if(r!=='cancelled'){ state.lastBackup = todayISO(); state.photoBackup = {date:todayISO(), ids:Object.keys(images)}; saveState(); }
     renderAlerts();
-    if(r==='downloaded') toast('Respaldo descargado');
+    toast(r==='downloaded' ? 'Respaldo descargado' : r==='cancelled' ? 'No se guardó el respaldo' : 'Respaldo con fotos listo');
   }catch(e){ hideToast(); alert('No se pudo crear el respaldo: '+e.message); }
 }
 async function restoreFullBackup(parsed){
@@ -2413,7 +2538,7 @@ function budTrend(prev, price){
 }
 function budRowHtml(l,i){
   const p = budProd(i.pid);
-  const sub = [i.unit ? budQtyTxt(i.qty)+' × '+i.unit : budQtyTxt(i.qty)+' und.', i.price?fmt(i.price)+' c/u':'sin precio', budGroup==='cat'?i.store:i.cat, i.note].filter(Boolean).map(escTxt).join(' · ');
+  const sub = [i.unit ? budQtyTxt(i.qty)+' × '+i.unit : budQtyTxt(i.qty)+' und.', i.price?fmt(i.price)+' c/u':'sin precio', budGroup==='cat'?i.store:i.cat, i.note, i.done||l.closed?'':invHint(i.pid)].filter(Boolean).map(escTxt).join(' · ');
   return `<div class="shop-row ${i.done?'done':''}">
     <button class="shop-chk" role="checkbox" aria-checked="${!!i.done}" aria-label="Comprado: ${escAttr(i.name)}" ${l.closed?'disabled':''} onclick="budToggle('${l.id}','${i.id}')"><span>${i.done?'✓':''}</span></button>
     <button class="shop-main" ${l.closed?'disabled':''} onclick="budItemForm('${l.id}','${i.id}')"><div class="li-body"><div class="li-title">${escTxt(i.name)}</div><div class="li-sub">${sub}${p&&!l.closed?budTrend(p.prev,i.price):''}</div></div><div class="li-amount">${budItemVal(i)?fmt(budItemVal(i)):'—'}</div></button>
@@ -2455,7 +2580,7 @@ function budDeleteList(id){
   ensureBud().lists = ensureBud().lists.filter(x=>x.id!==id);
   budOpenList = null; saveState(); closeModal(); renderAll();
 }
-function budNewItem(p){ return {id:uid(), pid:p.id, name:p.name, cat:p.cat, qty:p.qty||1, unit:p.unit||'', price:p.price||p.prev||0, store:p.store||'', note:p.note||'', done:false, paid:null}; }
+function budNewItem(p){ return {id:uid(), pid:p.id, name:p.name, cat:p.cat, qty:(p.inv&&invPlan(p).buy)||p.qty||1, unit:p.unit||'', price:p.price||p.prev||0, store:p.store||'', note:p.note||'', done:false, paid:null}; }
 function budRepeat(id){
   const l = budList(id);
   const items = l.items.map(i=>{ const p = budProd(i.pid); return Object.assign({}, i, {id:uid(), done:false, paid:null, price:(p&&p.price)||i.price}); });
@@ -2508,7 +2633,7 @@ function budPickRender(){
     (q&&!exact?`<button class="btn secondary block" style="margin-bottom:8px;" onclick="budPickCreate()">+ Crear «${escTxt(q)}»</button>`:'') +
     (ps.map(p=>{ const on = l.items.some(i=>i.pid===p.id);
       return `<div class="shop-row"><button class="shop-chk" role="checkbox" aria-checked="${on}" aria-label="${escAttr(p.name)}" onclick="budPickToggle('${p.id}')"><span>${on?'✓':''}</span></button>
-        <button class="shop-main" onclick="budPickToggle('${p.id}')"><div class="li-body"><div class="li-title">${escTxt(p.name)}</div><div class="li-sub">${escTxt([p.cat,p.unit,p.store].filter(Boolean).join(' · '))}</div></div><div class="li-amount">${p.price||p.prev?fmt(p.price||p.prev):'—'}</div></button></div>`; }).join('')
+        <button class="shop-main" onclick="budPickToggle('${p.id}')"><div class="li-body"><div class="li-title">${escTxt(p.name)}</div><div class="li-sub">${escTxt([p.cat,p.unit,p.store,invHint(p.id)].filter(Boolean).join(' · '))}</div></div><div class="li-amount">${p.price||p.prev?fmt(p.price||p.prev):'—'}</div></button></div>`; }).join('')
      || (q?'':'<div class="empty">Aún no tienes productos. Escribe el nombre arriba para crear el primero, o usa ⇪ Importar en la pantalla de Presupuesto.</div>'));
 }
 function budPickToggle(pid){
@@ -2596,12 +2721,14 @@ function budFinishForm(id){
     <div class="drow"><span>Total comprado</span><b>${fmt(budSum(done,budItemVal))}</b></div>
     <div class="field" style="margin-top:12px;"><label>Fecha de la compra</label><input id="bfDate" type="date" value="${todayISO()}"></div>
     <div class="field"><label>¿Cómo se registra el gasto?</label><select id="bfMode"><option value="tx">Crear los gastos en Ingresos/Gastos</option><option value="none">No crear: ya lo registré con la factura</option></select></div>
+    ${done.some(i=>{ const p = budProd(i.pid); return p&&p.inv; })?`<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:14px;"><input type="checkbox" id="bfInv" checked> Sumar lo comprado a mi inventario</label>`:''}
     ${pend?`<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:14px;"><input type="checkbox" id="bfMove" checked> Pasar ${pend} producto(s) sin comprar a una lista nueva</label>`:''}
     <button class="btn block" onclick="budFinish('${id}')">✅ Finalizar</button>`);
 }
 function budFinish(id){
   const l = budList(id), date = document.getElementById('bfDate').value || todayISO();
-  const mode = document.getElementById('bfMode').value, mv = document.getElementById('bfMove');
+  const mode = document.getElementById('bfMode').value, mv = document.getElementById('bfMove'), iv = document.getElementById('bfInv');
+  const inv = iv && iv.checked ? invPurchase(l,date) : [];
   const txIds = [], prices = [];
   if(mode==='tx') budExpenseGroups(l).forEach(g=>{
     const tid = uid(); txIds.push(tid);
@@ -2619,14 +2746,15 @@ function budFinish(id){
     const n = {id:uid(), name:'Pendientes de '+l.name.replace(/^(Pendientes de )+/,''), date, cap:0, closed:null, items:pend};
     ensureBud().lists.push(n); l.items = l.items.filter(i=>i.done); movedTo = n.id;
   }
-  l.closed = {txIds, prices, movedTo};
-  saveState(); closeModal(); renderAll(); window.scrollTo(0,0);
+  l.closed = {txIds, prices, movedTo, inv};
+  saveState(); closeModal(); renderAll(); window.scrollTo(0,0); if(txIds.length) loanReview();
   toast(txIds.length ? 'Compra finalizada y registrada en gastos' : 'Compra finalizada');
 }
 function budReopen(id){
   const l = budList(id), n = l.closed.txIds.length;
   if(!confirm('¿Reabrir la lista?'+(n?' Se quitarán de Ingresos/Gastos los '+n+' gasto(s) que creó.':''))) return;
   state.transactions = state.transactions.filter(t=>!l.closed.txIds.includes(t.id));
+  invUndo(l.closed.inv);
   l.closed.prices.forEach(x=>{ const p = budProd(x.pid); if(p && p.price===x.now){ p.price = x.price; p.prev = x.prev; } });
   l.closed = null; saveState(); renderAll();
 }
@@ -2792,6 +2920,236 @@ document.getElementById('budFileInput').addEventListener('change', e=>{
   const r = new FileReader(); r.onload = ()=>budImport(r.result); r.readAsText(f); e.target.value = '';
 });
 
+/* ======================= INVENTARIO (lo que hay en casa y lo que falta para el próximo mercado) =======================
+   Cada producto del catálogo puede tener p.inv:
+   have/at  = cantidad en casa y fecha a la que corresponde (un conteo o una compra)
+   need     = lo que se usa en 15 días
+   cnt/cntHave/bought/prev/stamp = último conteo a mano y el anterior, para medir el consumo real */
+const INV_BASE = 15;
+const INV_HOME = new Set(['mercado plaza','carnes','lacteos','mercado','granos','frutas','verduras','tuberculo','aseo','aseo personal','drogueria','medicamentos']);
+const INV_MED = new Set(['drogueria','medicamentos']);
+let invDraft = {}, invCount = {q:'', cat:'home'};
+function invCfg(){ const b = ensureBud(); if(!b.inv || typeof b.inv!=='object') b.inv = {days:INV_BASE, next:''}; return b.inv; }
+const invGap = (a,b) => Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/86400000);
+function invAddDays(d,n){ const x = new Date(d+'T12:00:00'); x.setDate(x.getDate()+n); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); }
+const invR = n => Math.round(n*1000)/1000;
+/* Acepta 0, 2, 1,5, 1.5 y 1/2. Vacío = null; texto que no es cantidad = NaN */
+function invNum(v){
+  const s = String(v==null?'':v).trim().replace(',','.'); if(!s) return null;
+  const f = s.match(/^(\d+)\s*\/\s*([1-9]\d*)$/); if(f) return invR(f[1]/f[2]);
+  return /^\d*\.?\d+$|^\d+\.$/.test(s) ? invR(parseFloat(s)) : NaN;
+}
+const invTxt = n => Math.abs(n-Math.round(n))<0.05 ? String(Math.round(n)) : n<0.1 ? budQtyTxt(Math.round(n*100)/100) : budQtyTxt(Math.round(n*10)/10);
+const invUnit = p => p.unit ? ' × '+p.unit : '';
+const invTracked = () => ensureBud().products.filter(p=>p.inv);
+/* Lo que quedaría en casa en la fecha d, descontando el uso normal desde el último dato */
+function invEst(p,d){ const v = p.inv; return invR(Math.max(0, v.have - v.need*Math.max(0,invGap(v.at,d))/INV_BASE)); }
+function invNext(){
+  const t = todayISO(), n = invCfg().next; if(n && n>=t) return n;
+  const l = merOpen().find(x=>x.date>=t); return l ? l.date : t;
+}
+function invOpenItems(pid){ const r = []; merOpen().forEach(l=>l.items.forEach(i=>{ if(i.pid===pid) r.push({l,i}); })); return r; }
+/* Falta = lo que se usa en el período − lo que quedará ese día − lo ya comprado en listas sin finalizar.
+   Si lo que falta es menos del 15 % (unos 2 días) no se compra otra unidad, salvo en medicamentos. */
+function invPlan(p){
+  const need = invR(p.inv.need*invCfg().days/INV_BASE), est = invEst(p,invNext()), its = invOpenItems(p.id);
+  const onway = budSum(its.filter(x=>x.i.done),x=>x.i.qty), short = need-est-onway;
+  const tol = INV_MED.has(budNorm(budCat(p.cat).name)) ? 0.001 : need*0.15;
+  return {need, est, buy: need>0 && short>tol+1e-6 ? Math.ceil(short-1e-6) : 0, inList: its.filter(x=>!x.i.done)};
+}
+function invHint(pid){
+  const p = budProd(pid); if(!p || !p.inv) return '';
+  return 'En casa: '+(p.inv.at<todayISO()&&p.inv.need?'aprox. ':'')+invTxt(invEst(p,todayISO()))+(invPlan(p).buy ? '' : ' (ya alcanza)');
+}
+/* Conteo a mano. Varias correcciones el mismo día son un solo conteo. */
+function invSetHave(p,n){
+  const v = p.inv, t = todayISO();
+  if(v.cnt!==t){ v.prev = v.cnt ? {have:v.cntHave, at:v.cnt, bought:v.bought||0} : null; v.cnt = t; v.bought = 0; }
+  v.have = v.cntHave = invR(n); v.at = t; v.stamp = uid();
+}
+/* Consumo real en 15 días entre los dos últimos conteos; si se agotó no se sabe cuánto más se habría usado */
+function invReal(p){
+  const v = p.inv, a = v.prev; if(!a || !v.cntHave) return null;
+  const d = invGap(a.at,v.cnt), used = a.have+a.bought-v.cntHave; if(d<7 || used<=0) return null;
+  const r = Math.round(used/d*INV_BASE*10)/10;
+  return r>0 && Math.abs(r-v.need)>Math.max(0.1,v.need*0.2) ? {r,d} : null;
+}
+/* Compra finalizada → suma al inventario. Si ya se contó después de esa fecha, el conteo la incluye. */
+function invPurchase(l,date){
+  const rec = [];
+  l.items.filter(i=>i.done).forEach(i=>{
+    const p = budProd(i.pid); if(!p || !p.inv || p.inv.cnt>date) return;
+    const v = p.inv, before = JSON.stringify(v);
+    v.have = invR(invEst(p,date)+i.qty); if(date>v.at) v.at = date;
+    if(v.prev && v.cnt===date) v.prev.bought = invR(v.prev.bought+i.qty); else v.bought = invR((v.bought||0)+i.qty);
+    rec.push({pid:p.id, qty:i.qty, before, after:JSON.stringify(v), stamp:v.stamp});
+  });
+  const c = invCfg(), t = todayISO();
+  if(rec.length && (!c.next || c.next<=(date>t?date:t))) c.next = invAddDays(date,c.days);
+  return rec;
+}
+function invUndo(rec){
+  (rec||[]).slice().reverse().forEach(x=>{
+    const p = budProd(x.pid); if(!p || !p.inv) return;
+    if(JSON.stringify(p.inv)===x.after) p.inv = JSON.parse(x.before);
+    else if(p.inv.stamp===x.stamp){ p.inv.have = invR(Math.max(0,p.inv.have-x.qty)); p.inv.bought = invR(Math.max(0,(p.inv.bought||0)-x.qty)); }
+  });
+}
+
+/* ---- Pantalla ---- */
+function renderInv(){
+  const root = document.getElementById('invRoot'); if(!root) return;
+  const c = invCfg(), next = invNext(), t = todayISO(), ps = invTracked(), cats = ensureBud().cats;
+  const rows = ps.map(p=>({p, pl:invPlan(p), ord:cats.indexOf(budCat(p.cat))})).sort((a,b)=>a.ord-b.ord||a.p.name.localeCompare(b.p.name,'es'));
+  const buy = rows.filter(r=>r.pl.buy), ok = rows.filter(r=>!r.pl.buy), extra = ok.filter(r=>r.pl.inList.length);
+  const cost = budSum(buy,r=>r.pl.buy*(r.p.price||r.p.prev||0)), noPrice = buy.filter(r=>!(r.p.price||r.p.prev)).length;
+  const old = ps.filter(p=>p.inv.need && invGap(p.inv.cnt||p.inv.at,t)>30).length, act = buy.length||extra.length;
+  const row = ({p,pl}) => {
+    const now = invEst(p,t), ap = p.inv.at<t && p.inv.need, left = p.inv.need ? Math.floor(now/p.inv.need*INV_BASE) : 0, real = invReal(p);
+    return `<div class="inv-row"><button class="shop-main" onclick="invForm('${p.id}')"><div class="li-body"><div class="li-title">${escTxt(budCat(p.cat).icon+' '+p.name)}</div>
+      <div class="li-sub">${p.inv.need ? 'Usas '+escTxt(invTxt(p.inv.need)+invUnit(p))+' en 15 días · '+(now?'alcanza ~'+left+' día'+(left===1?'':'s'):'se agotó') : 'Sin consumo definido'}</div>
+      ${pl.buy?`<div class="inv-buy">Comprar ${escTxt(invTxt(pl.buy)+invUnit(p))}</div>`:''}${real?'<div class="li-sub">📊 Tu consumo real es distinto: toca para ver</div>':''}</div></button>
+      <div class="inv-step"><button aria-label="Quitar uno de ${escAttr(p.name)}" onclick="invStep('${p.id}',-1)" ${now?'':'disabled'}>−</button><b>${ap?'≈':''}${invTxt(now)}</b><button aria-label="Sumar uno de ${escAttr(p.name)}" onclick="invStep('${p.id}',1)">+</button></div></div>`; };
+  root.innerHTML = `
+    <div class="card">
+      <div class="two-col" style="grid-template-columns:1fr 1fr;">
+        <div class="field" style="margin:0;"><label for="invNextIn">Próximo mercado</label><input type="date" id="invNextIn" min="${t}" value="${next}"></div>
+        <div class="field" style="margin:0;"><label for="invDaysIn">Merco cada (días)</label><input id="invDaysIn" inputmode="numeric" value="${c.days}"></div>
+      </div>
+    </div>
+    ${ps.length?`<div class="grid-kpi" style="grid-template-columns:1fr 1fr;">
+      <div class="kpi ${buy.length?'neg':'pos'}"><div class="label">Falta comprar</div><div class="value">${buy.length}</div><div class="sub">${buy.length?(cost?'Estimado '+fmt(cost):'Sin precios')+(noPrice&&cost?' · '+noPrice+' sin precio':''):'Nada por ahora'}</div></div>
+      <div class="kpi pos"><div class="label">Ya alcanza</div><div class="value">${ok.length}</div><div class="sub">de ${ps.length} en inventario</div></div></div>`:''}
+    ${extra.length?`<div class="alert"><span class="ic">🛑</span><div><b>${extra.length} producto(s)</b> están en tus listas de compras, pero lo que tienes alcanza: ${escTxt(extra.slice(0,4).map(r=>r.p.name).join(', '))}${extra.length>4?'…':''}.</div></div>`:''}
+    ${old?`<div class="alert"><span class="ic">🔎</span><div>${old} producto(s) llevan más de 30 días sin contarse. Revísalos para que el cálculo siga siendo real.</div></div>`:''}
+    ${act?`<button class="btn block" style="margin-bottom:8px;" onclick="invApplyForm()">🛒 Pasar lo que falta a la lista</button>`:''}
+    <button class="btn ${act?'secondary':''} block" style="margin-bottom:14px;" onclick="invCountForm()">📝 ${ps.length?'Contar o agregar productos':'Contar lo que tengo en casa'}</button>
+    ${ps.length?'':'<div class="card"><div class="empty"><div class="big">📦</div>Escribe cuánto tienes de cada producto y cuánto usas en 15 días.<br>La app calcula solo lo que falta comprar.</div></div>'}
+    ${buy.length?`<div class="card"><h3>Falta comprar</h3>${buy.map(row).join('')}</div>`:''}
+    ${ok.length?`<div class="card"><h3>Ya alcanza</h3>${ok.map(row).join('')}</div>`:''}
+    ${ps.length?`<div class="li-sub">El signo ≈ es una estimación: la app descuenta cada día el uso normal desde tu último conteo o compra. Corrige con − y + cuando no coincida. Al finalizar una compra, lo comprado se suma solo.</div>`:''}`;
+  document.getElementById('invNextIn').addEventListener('change', e=>{ if(e.target.value){ c.next = e.target.value<t ? t : e.target.value; saveState(); renderAll(); } });
+  document.getElementById('invDaysIn').addEventListener('change', e=>{ const n = parseInt(e.target.value,10); if(n>=1 && n<=120) c.days = n; saveState(); renderAll(); });
+}
+function invStep(pid,d){
+  const p = budProd(pid), now = invEst(p,todayISO());
+  invSetHave(p, Math.max(0, d>0 ? Math.floor(now+1e-6)+1 : Math.ceil(now-1e-6)-1)); saveState(); renderAll();
+}
+function invForm(pid){
+  const p = budProd(pid), v = p.inv, real = invReal(p), now = invEst(p,todayISO());
+  openModal(`
+    <div class="modal-head"><h3>${escTxt(p.name)}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="two-col" style="grid-template-columns:1fr 1fr;">
+      <div class="field"><label>Tengo en casa</label><input id="ivHave" inputmode="decimal" value="${invTxt(now)}"></div>
+      <div class="field"><label>Uso en 15 días</label><input id="ivNeed" inputmode="decimal" value="${budQtyTxt(v.need)}"></div>
+    </div>
+    <div class="field"><label>Unidad o presentación</label><input id="ivUnit" value="${escAttr(p.unit)}" placeholder="lb, paquete, botella…"></div>
+    ${real?`<div class="alert"><span class="ic">📊</span><div>Entre tus dos últimos conteos (${real.d} días) usaste el equivalente a <b>${budQtyTxt(real.r)}</b> en 15 días, no ${budQtyTxt(v.need)}.<br><button class="btn sm" style="margin-top:8px;" onclick="document.getElementById('ivNeed').value='${budQtyTxt(real.r)}'">Usar ${budQtyTxt(real.r)}</button></div></div>`:''}
+    <div class="li-sub" style="margin-bottom:12px;">Último conteo: ${v.cnt||v.at}. Si algo te dura un mes, escribe 0,5; si dura dos meses, 0,25.</div>
+    <button class="btn block" onclick="invSaveForm('${pid}','${invTxt(now)}')">Guardar</button>
+    <button class="btn danger block" style="margin-top:8px;" onclick="invRemove('${pid}')">Quitar del inventario</button>`);
+}
+function invSaveForm(pid,shown){
+  const g = x=>document.getElementById(x).value.trim(), p = budProd(pid), h = invNum(g('ivHave')), n = invNum(g('ivNeed'));
+  if(h===null || n===null || isNaN(h) || isNaN(n)){ alert('Escribe las cantidades solo con números, por ejemplo 2, 0,5 o 1/2.'); return; }
+  if(g('ivHave')!==shown) invSetHave(p,h);
+  // al cambiar el uso, lo gastado hasta hoy queda con el uso anterior
+  if(n!==p.inv.need){ const t = todayISO(); if(p.inv.at<t){ p.inv.have = invEst(p,t); p.inv.at = t; } p.inv.need = n; }
+  p.unit = g('ivUnit'); saveState(); closeModal(); renderAll();
+}
+function invRemove(pid){
+  if(!confirm('¿Quitar este producto del inventario? Sigue en tu catálogo.')) return;
+  delete budProd(pid).inv; saveState(); closeModal(); renderAll();
+}
+
+/* ---- Conteo rápido ---- */
+function invCountForm(){
+  invDraft = {}; invCount = {q:'', cat:'home'};
+  openModal(`
+    <div class="modal-head"><h3>¿Cuánto tienes en casa?</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <p class="li-sub" style="margin-top:0;">Escribe en «Tengo» solo lo que quieras controlar; pon 0 si se acabó. Cuenta en la misma unidad en que compras: libras, paquetes, cajas. Ajusta «Uso 15 días»: si algo te dura un mes, 0,5.</p>
+    <div class="two-col" style="grid-template-columns:1fr 1fr;">
+      <div class="field"><input type="search" id="icQ" placeholder="Buscar o crear…" aria-label="Buscar producto"></div>
+      <div class="field"><select id="icCat" aria-label="Categoría"><option value="home">Mercado y hogar</option><option value="">Todas</option>${ensureBud().cats.map(c=>`<option value="${escAttr(c.name)}">${escTxt(c.icon+' '+c.name)}</option>`).join('')}</select></div>
+    </div>
+    <div class="inv-crow inv-chead"><span>Producto</span><span>Tengo</span><span>Uso 15 días</span></div>
+    <div id="icList" style="min-height:200px;"></div>
+    <button class="btn block" style="margin-top:12px;position:sticky;bottom:0;" onclick="invSaveCount()">Guardar conteo</button>`);
+  document.getElementById('icQ').addEventListener('input', e=>{ invCount.q = e.target.value; invCountRender(); });
+  document.getElementById('icCat').addEventListener('change', e=>{ invCount.cat = e.target.value; invCountRender(); });
+  document.getElementById('icList').addEventListener('input', e=>{ const d = e.target.dataset; if(d.p) (invDraft[d.p] = invDraft[d.p]||{})[d.f] = e.target.value; });
+  invCountRender();
+}
+function invCountRender(){
+  const q = invCount.q.trim(), cats = ensureBud().cats;
+  const ps = budFindProducts(q, invCount.cat==='home'?'':invCount.cat).filter(p=>invCount.cat!=='home' || q || p.inv || INV_HOME.has(budNorm(budCat(p.cat).name)))
+    .sort((a,b)=>cats.indexOf(budCat(a.cat))-cats.indexOf(budCat(b.cat)));
+  let last = '';
+  document.getElementById('icList').innerHTML = (q && !ps.some(p=>budNorm(p.name)===budNorm(q)) ? `<button class="btn secondary block" onclick="invCreate()">+ Crear «${escTxt(q)}»</button>` : '') + ps.map(p=>{
+    const d = invDraft[p.id]||{}, c = budCat(p.cat), h = c.name!==last ? `<div class="mer-g">${escTxt(c.icon+' '+c.name)}</div>` : ''; last = c.name;
+    const need = d.n!=null ? d.n : budQtyTxt(p.inv ? p.inv.need : p.qty||1);
+    return h+`<div class="inv-crow"><span>${escTxt(p.name)}${p.unit?`<span class="li-sub"> · ${escTxt(p.unit)}</span>`:''}</span>
+      <input inputmode="decimal" data-p="${p.id}" data-f="h" value="${escAttr(d.h||'')}" placeholder="${p.inv?(p.inv.at<todayISO()&&p.inv.need?'≈':'')+invTxt(invEst(p,todayISO())):''}" aria-label="Tengo de ${escAttr(p.name)}">
+      <input inputmode="decimal" data-p="${p.id}" data-f="n" value="${escAttr(need)}" aria-label="Uso en 15 días de ${escAttr(p.name)}"></div>`; }).join('');
+}
+function invCreate(){
+  const cat = invCount.cat && invCount.cat!=='home' ? invCount.cat : 'Mercado';
+  ensureBud().products.push({id:uid(), name:invCount.q.trim(), cat:budCat(cat).name, qty:1, unit:'', price:0, prev:0, store:'', note:'', url:''});
+  saveState(); renderAll(); invCountRender();
+}
+function invSaveCount(){
+  const todo = [];
+  for(const id of Object.keys(invDraft)){
+    const p = budProd(id); if(!p) continue;
+    const h = invNum(invDraft[id].h), n = invNum(invDraft[id].n);
+    if((h!==null&&isNaN(h)) || (n!==null&&isNaN(n))){ alert('Revisa las cantidades de «'+p.name+'»: usa solo números, por ejemplo 2, 0,5 o 1/2.'); return; }
+    if(h===null && !p.inv) continue;
+    todo.push([p,h,n]);
+  }
+  if(!todo.length){ alert('Escribe en «Tengo» la cantidad de al menos un producto.'); return; }
+  todo.forEach(([p,h,n])=>{
+    if(!p.inv) p.inv = {have:0, at:todayISO(), need:p.qty||1, cnt:'', cntHave:0, bought:0, prev:null, stamp:''};
+    if(h!==null) invSetHave(p,h);
+    if(n!==null && n!==p.inv.need){ const t = todayISO(); if(p.inv.at<t){ p.inv.have = invEst(p,t); p.inv.at = t; } p.inv.need = n; }
+  });
+  saveState(); closeModal(); renderAll(); toast(todo.length+' producto(s) guardados en el inventario');
+}
+
+/* ---- Pasar lo que falta a la lista del próximo mercado ---- */
+function invChanges(){
+  const ch = {add:[], adj:[], out:[]};
+  invTracked().forEach(p=>{
+    const pl = invPlan(p), q = budSum(pl.inList,x=>x.i.qty);
+    if(pl.buy) (pl.inList.length ? ch.adj : ch.add).push({p, buy:pl.buy, q, its:pl.inList});
+    else if(pl.inList.length) ch.out.push({p, q, its:pl.inList});
+  });
+  return ch;
+}
+function invApplyForm(){
+  const ch = invChanges(), li = (r,t)=>`<div class="drow"><span style="color:var(--text);flex:1;">${escTxt(r.p.name)}</span><b>${escTxt(t+invUnit(r.p))}</b></div>`;
+  openModal(`
+    <div class="modal-head"><h3>Lista para el ${merDateTxt(invNext()).replace(/ de \d+$/,'')}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    ${ch.add.length?`<div class="section-label">Se agregan (${ch.add.length})</div>${ch.add.map(r=>li(r,invTxt(r.buy))).join('')}`:''}
+    ${ch.adj.length?`<div class="section-label">Ya estaban en una lista: quedan con la cantidad que falta (${ch.adj.length})</div>${ch.adj.map(r=>li(r,r.q===r.buy?invTxt(r.buy):invTxt(r.q)+' → '+invTxt(r.buy))).join('')}`:''}
+    ${ch.out.length?`<div class="section-label">Ya tienes suficiente (${ch.out.length})</div>${ch.out.map(r=>li(r,invTxt(r.q))).join('')}
+      <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:10px;min-height:44px;"><input type="checkbox" id="iaOut" checked style="width:22px;height:22px;"> Quitarlos de la lista de compras</label>`:''}
+    <button class="btn block" style="margin-top:14px;" onclick="invApply()">✅ Actualizar la lista</button>`);
+}
+function invApply(){
+  const ch = invChanges(), date = invNext(), o = document.getElementById('iaOut'), out = o && o.checked, buy = ch.add.concat(ch.adj);
+  const drop = its => its.forEach(({l,i})=>{ l.items = l.items.filter(x=>x!==i); });
+  if(buy.length){
+    let l = merOpen().find(x=>x.date===date);
+    if(!l){ l = {id:uid(), name:'Mercado '+merDateTxt(date).replace(/ de \d+$/,''), date, cap:0, closed:null, items:[]}; ensureBud().lists.push(l); }
+    buy.forEach(r=>{ const it = r.its.length ? r.its[0].i : budNewItem(r.p); drop(r.its); it.qty = r.buy; l.items.push(it); });
+  }
+  if(out) ch.out.forEach(r=>drop(r.its));
+  invCfg().next = date; merDate = date; merSel = {};
+  saveState(); closeModal(); renderAll();
+  document.querySelector('.tab-btn[data-view="mercar"]').click(); window.scrollTo(0,0);
+  toast('Lista actualizada con lo que falta');
+}
+
 /* ======================= PARA MERCAR (lista de una fecha: imprimir o guardar) ======================= */
 let merDate = '', merSel = {}, merOrder = 'store', merPrices = true;
 const MER_DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
@@ -2809,7 +3167,7 @@ function merGroups(){
     const cat = budCat(i.cat), k = [i.pid,budNorm(i.unit),budNorm(i.store)].join('|');
     const r = m.get(k);
     if(r){ r.qty += i.qty; r.est += budItemEst(i); if(i.note && !r.note) r.note = i.note; }
-    else m.set(k,{lid:l.id, iid:i.id, name:i.name, unit:i.unit, qty:i.qty, est:budItemEst(i), note:i.note, store:i.store||'', cat:cat.name, icon:cat.icon, ord:cats.indexOf(cat)});
+    else m.set(k,{pid:i.pid, lid:l.id, iid:i.id, name:i.name, unit:i.unit, qty:i.qty, est:budItemEst(i), note:i.note, store:i.store||'', cat:cat.name, icon:cat.icon, ord:cats.indexOf(cat)});
   }));
   const rows = Array.from(m.values()).sort((a,b)=>a.ord-b.ord||a.name.localeCompare(b.name,'es'));
   const g = new Map();
@@ -2823,7 +3181,7 @@ function merGroups(){
   return out;
 }
 const merQty = r => r.unit ? budQtyTxt(r.qty)+' × '+r.unit : budQtyTxt(r.qty);
-const merSub = r => [merOrder==='store'?r.cat:r.store, r.note].filter(Boolean).join(' · ');
+const merSub = r => [merOrder==='store'?r.cat:r.store, r.note, invHint(r.pid)].filter(Boolean).join(' · ');
 function renderMer(){
   const root = document.getElementById('merRoot'); if(!root) return;
   if(!merDate){ const n = merOpen().find(l=>l.date>=todayISO()); merDate = n ? n.date : todayISO(); }
@@ -2998,7 +3356,7 @@ function renderAll(){
   safe(renderTx, 'movimientos');
   safe(renderInvestments, 'inversiones');
   safe(renderGoals, 'metas');
-  safe(renderAcc,'contabilidad'); safe(renderBud,'presupuesto'); safe(renderMer,'para mercar'); safe(renderPrintSummary, 'resumen imprimible');
+  safe(renderAcc,'contabilidad'); safe(renderBud,'presupuesto'); safe(renderInv,'inventario'); safe(renderMer,'para mercar'); safe(renderPrintSummary, 'resumen imprimible');
 }
 renderAll();
 </script>
